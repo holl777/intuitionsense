@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IntuiSense — Éveille ton sixième sens</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+:root {
+  --ink:#08080F;--ink2:#111122;--ink3:#191930;
+  --gold:#F5C842;--gold2:#E8A020;--rose:#FF4D6D;
+  --violet:#8B3FD9;--cyan:#00D4FF;--mint:#00E5A0;
+  --text:#F0EEFF;--muted:#6B6890;--subtle:#22223A;
+  --gg:rgba(245,200,66,0.28);--gr:rgba(255,77,109,0.25);--gv:rgba(139,63,217,0.25);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--ink);color:var(--text);min-height:100vh;overflow-x:hidden;cursor:none;}
+
+/* CURSOR */
+#cur,#cur2{position:fixed;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition-property:transform;}
+#cur{width:8px;height:8px;background:var(--gold);transition-duration:.08s;}
+#cur2{width:30px;height:30px;border:1.5px solid rgba(245,200,66,.45);transition-duration:.22s;}
+
+/* BG CANVAS */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;z-index:10;overflow-y:auto;display:none;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ── LANDING ── */
+#s-land{
+  background:radial-gradient(ellipse 80% 60% at 20% 40%,rgba(139,63,217,.18),transparent 55%),
+             radial-gradient(ellipse 60% 50% at 80% 65%,rgba(255,77,109,.12),transparent 55%),var(--ink);
+  align-items:center;justify-content:center;text-align:center;padding:40px 24px 60px;
+}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(245,200,66,.3);background:rgba(245,200,66,.06);border-radius:50px;padding:7px 20px;font-size:.72rem;font-weight:600;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:28px;animation:fadeUp .8s both;}
+.land-h1{font-family:'Playfair Display',serif;font-size:clamp(3.2rem,9vw,8rem);line-height:.92;letter-spacing:-3px;margin-bottom:10px;animation:fadeUp .8s .1s both;}
+.land-h1 em{display:block;font-style:italic;background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 40%,var(--rose) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 40px rgba(245,200,66,.35));}
+.land-sub{max-width:500px;color:var(--muted);font-size:1.05rem;line-height:1.75;margin:26px auto 44px;animation:fadeUp .8s .2s both;}
+.land-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:fadeUp .8s .3s both;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:14px;padding:15px 38px;color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 4px 28px var(--gg);transition:all .25s cubic-bezier(.34,1.56,.64,1);}
+.btn-gold:hover{transform:scale(1.06) translateY(-3px);box-shadow:0 12px 44px var(--gg);}
+.btn-ghost{background:transparent;border:1.5px solid rgba(255,255,255,.1);border-radius:14px;padding:13px 30px;color:var(--text);font-family:'DM Sans',sans-serif;font-weight:600;font-size:1rem;cursor:pointer;transition:all .2s;}
+.btn-ghost:hover{border-color:rgba(255,255,255,.28);transform:translateY(-2px);}
+.land-kpis{display:flex;gap:14px;margin-top:56px;flex-wrap:wrap;justify-content:center;animation:fadeUp .8s .4s both;}
+.kpi{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:20px 26px;text-align:center;transition:all .3s;}
+.kpi:hover{border-color:rgba(245,200,66,.18);transform:translateY(-4px);}
+.kpi-v{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;color:var(--gold);}
+.kpi-l{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin-top:3px;}
+
+/* ── AUTH ── */
+#s-auth{background:radial-gradient(ellipse at 50% -10%,rgba(139,63,217,.22),transparent 55%),var(--ink);align-items:center;justify-content:center;padding:40px 24px;}
+.auth-wrap{width:100%;max-width:420px;background:var(--ink2);border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:44px 40px;position:relative;overflow:hidden;}
+.auth-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.auth-logo{font-family:'Playfair Display',serif;font-style:italic;font-size:1.7rem;color:var(--gold);text-align:center;margin-bottom:4px;text-shadow:0 0 30px var(--gg);}
+.auth-tag{text-align:center;color:var(--muted);font-size:.78rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:30px;}
+.auth-tabs{display:flex;background:var(--ink3);border-radius:12px;padding:4px;margin-bottom:26px;}
+.atab{flex:1;padding:10px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:600;font-size:.88rem;cursor:pointer;border-radius:9px;transition:all .2s;}
+.atab.on{background:var(--gold);color:var(--ink);}
+.fld{margin-bottom:16px;}
+.fld label{display:block;font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:7px;}
+.fld input{width:100%;background:var(--ink3);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:13px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;outline:none;transition:border .2s,box-shadow .2s;}
+.fld input:focus{border-color:rgba(245,200,66,.4);box-shadow:0 0 0 3px rgba(245,200,66,.1);}
+.fld input::placeholder{color:rgba(107,104,144,.55);}
+.auth-err{background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.25);border-radius:10px;padding:10px 14px;font-size:.82rem;color:var(--rose);margin-bottom:14px;display:none;}
+.auth-back{display:block;text-align:center;margin-top:18px;color:var(--muted);font-size:.82rem;cursor:pointer;transition:color .2s;}
+.auth-back:hover{color:var(--text);}
+
+/* ── DASHBOARD ── */
+#s-dash{background:radial-gradient(ellipse 70% 40% at 90% 10%,rgba(245,200,66,.05),transparent 50%),var(--ink);}
+.dnav{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1px solid rgba(255,255,255,.05);position:sticky;top:0;background:rgba(8,8,15,.88);backdrop-filter:blur(20px);z-index:50;}
+.dnav-logo{font-family:'Playfair Display',serif;font-style:italic;font-size:1.3rem;color:var(--gold);}
+.dnav-right{display:flex;align-items:center;gap:12px;}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--rose));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;color:#fff;flex-shrink:0;}
+.uname{font-weight:700;font-size:.9rem;}
+.ulvl{font-size:.7rem;color:var(--gold);font-weight:600;letter-spacing:.5px;}
+.bsm{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 14px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:600;font-size:.8rem;cursor:pointer;transition:all .2s;}
+.bsm:hover{color:var(--rose);border-color:rgba(255,77,109,.3);}
+
+.dcontent{padding:36px 32px;max-width:1000px;margin:0 auto;}
+.dwelcome h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-1px;margin-bottom:6px;}
+.dwelcome p{color:var(--muted);font-size:.95rem;margin-bottom:36px;}
+.hiname{background:linear-gradient(135deg,var(--gold),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+
+/* Stats grid */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:32px;}
+.sbox{background:var(--ink2);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:22px 18px;transition:all .3s;position:relative;overflow:hidden;}
+.sbox:hover{border-color:rgba(245,200,66,.15);transform:translateY(-3px);}
+.sbox::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,200,66,.25),transparent);opacity:0;transition:opacity .3s;}
+.sbox:hover::after{opacity:1;}
+.sico{font-size:1.4rem;margin-bottom:10px;}
+.sval{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;line-height:1;margin-bottom:3px;}
+.slbl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:600;}
+
+/* XP panel */
+.xp-panel{background:var(--ink2);border:1px solid rgba(255,255,255,.06);border-radius:22px;padding:26px;margin-bottom:28px;position:relative;overflow:hidden;}
+.xp-panel::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 92% 50%,rgba(245,200,66,.04),transparent 55%);}
+.xp-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.xp-lname{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;}
+.xp-pts{font-size:.8rem;color:var(--gold);font-weight:700;}
+.xp-track{height:8px;background:rgba(255,255,255,.06);border-radius:20px;overflow:hidden;margin-bottom:12px;}
+.xp-bar{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--violet),var(--gold));transition:width .7s cubic-bezier(.34,1.2,.64,1);position:relative;}
+.xp-bar::after{content:'';position:absolute;top:1px;left:6px;right:6px;bottom:50%;background:rgba(255,255,255,.22);border-radius:10px;}
+.milestones{display:flex;gap:7px;flex-wrap:wrap;}
+.ms{background:var(--ink3);border:1px solid rgba(255,255,255,.05);border-radius:8px;padding:5px 11px;font-size:.68rem;font-weight:600;color:var(--muted);transition:all .3s;}
+.ms.done{color:var(--gold);border-color:rgba(245,200,66,.22);background:rgba(245,200,66,.06);}
+
+/* Play */
+.play-ctr{text-align:center;margin-bottom:34px;}
+.btn-play{background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 50%,var(--rose) 100%);border:none;border-radius:20px;padding:19px 60px;color:var(--ink);font-family:'Playfair Display',serif;font-weight:900;font-style:italic;font-size:1.3rem;cursor:pointer;box-shadow:0 8px 40px var(--gg),0 4px 20px var(--gr);transition:all .3s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden;}
+.btn-play::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);opacity:0;transition:opacity .3s;}
+.btn-play:hover{transform:scale(1.06) translateY(-4px);box-shadow:0 16px 60px var(--gg),0 8px 30px var(--gr);}
+.btn-play:hover::before{opacity:1;}
+.play-hint{font-size:.75rem;color:var(--muted);margin-top:10px;}
+
+/* Categories */
+.sec-title{font-family:'Playfair Display',serif;font-size:1.45rem;letter-spacing:-.5px;margin-bottom:16px;}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:34px;}
+.ccard{background:var(--ink2);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:20px 14px;cursor:pointer;text-align:center;transition:all .3s cubic-bezier(.34,1.2,.64,1);position:relative;overflow:hidden;}
+.ccard::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;}
+.ccard:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.13);}
+.ccard:hover::before{opacity:1;}
+.ccard[data-c="colors"]::before{background:radial-gradient(circle at 50% 0,rgba(255,77,109,.12),transparent 70%);}
+.ccard[data-c="numbers"]::before{background:radial-gradient(circle at 50% 0,rgba(0,212,255,.1),transparent 70%);}
+.ccard[data-c="nature"]::before{background:radial-gradient(circle at 50% 0,rgba(0,229,160,.1),transparent 70%);}
+.ccard[data-c="intuition"]::before{background:radial-gradient(circle at 50% 0,rgba(245,200,66,.1),transparent 70%);}
+.ccard[data-c="symbols"]::before{background:radial-gradient(circle at 50% 0,rgba(139,63,217,.12),transparent 70%);}
+.ccard[data-c="psychology"]::before{background:radial-gradient(circle at 50% 0,rgba(255,150,80,.1),transparent 70%);}
+.ccard[data-c="cosmos"]::before{background:radial-gradient(circle at 50% 0,rgba(120,80,255,.12),transparent 70%);}
+.ccard[data-c="elements"]::before{background:radial-gradient(circle at 50% 0,rgba(0,200,200,.1),transparent 70%);}
+.cico{font-size:2rem;display:block;margin-bottom:8px;}
+.cnm{font-weight:700;font-size:.88rem;margin-bottom:3px;}
+.cct{font-size:.68rem;color:var(--muted);}
+.cpb{height:3px;background:rgba(255,255,255,.06);border-radius:10px;margin-top:8px;overflow:hidden;}
+.cpf{height:100%;background:var(--gold);border-radius:10px;transition:width .5s;}
+
+/* Badges */
+.bdgrid{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:40px;}
+.bdg{background:var(--ink3);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:9px 13px;display:flex;align-items:center;gap:8px;}
+.bdg.earned{border-color:rgba(245,200,66,.28);background:rgba(245,200,66,.06);}
+.bdg.locked{opacity:.35;filter:grayscale(1);}
+.bdg-ico{font-size:1.1rem;}
+.bdg-nm{font-size:.76rem;font-weight:700;}
+.bdg-desc{font-size:.66rem;color:var(--muted);}
+
+/* ── GAME ── */
+#s-game{
+  background:radial-gradient(ellipse 70% 50% at 25% 20%,rgba(139,63,217,.14),transparent 50%),
+             radial-gradient(ellipse 60% 40% at 75% 80%,rgba(255,77,109,.08),transparent 50%),var(--ink);
+  align-items:center;overflow-y:auto;
+}
+.gwrap{width:100%;max-width:640px;margin:0 auto;padding:16px 18px 60px;display:flex;flex-direction:column;gap:14px;align-items:center;}
+.gtop{width:100%;display:flex;align-items:center;justify-content:space-between;padding-top:10px;}
+.glogo{font-family:'Playfair Display',serif;font-style:italic;color:var(--gold);font-size:1.1rem;}
+.gquit{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:7px 14px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:600;font-size:.78rem;cursor:pointer;transition:all .2s;}
+.gquit:hover{color:var(--rose);border-color:rgba(255,77,109,.3);}
+
+/* Combo strip */
+.combo{width:100%;background:var(--ink2);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:13px 18px;display:flex;justify-content:space-around;gap:8px;}
+.cv{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:700;line-height:1;}
+.cl{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-top:2px;}
+
+/* Game XP */
+.gxp{width:100%;}
+.gxp-hdr{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);font-weight:700;margin-bottom:5px;}
+.gxp-track{height:6px;background:rgba(255,255,255,.06);border-radius:20px;overflow:hidden;}
+.gxp-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--violet),var(--gold));transition:width .6s cubic-bezier(.34,1.56,.64,1);}
+
+/* Question card */
+.qcard{width:100%;background:linear-gradient(145deg,var(--ink2),var(--ink3));border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:26px;position:relative;overflow:hidden;}
+.qcard::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,200,66,.38),transparent);}
+.qmeta{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.qcat{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:5px 11px;font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.qno{font-size:.7rem;color:var(--muted);font-weight:600;}
+
+/* Timer ring */
+.tring-wrap{display:flex;justify-content:center;margin-bottom:16px;}
+.tring{position:relative;width:68px;height:68px;}
+.tsvg{transform:rotate(-90deg);}
+.ttrack{fill:none;stroke:rgba(255,255,255,.06);stroke-width:4;}
+.tprog{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .1s linear,stroke .3s;}
+.tval{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;line-height:1;}
+
+.qtext{font-family:'Playfair Display',serif;font-size:clamp(1.1rem,3.2vw,1.4rem);line-height:1.45;margin-bottom:22px;font-weight:700;min-height:58px;}
+
+/* Choices */
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.ch{background:rgba(255,255,255,.03);border:1.5px solid rgba(255,255,255,.08);border-radius:16px;padding:16px 12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;color:var(--text);transition:all .18s cubic-bezier(.34,1.56,.64,1);text-align:center;line-height:1.3;position:relative;overflow:hidden;}
+.ch::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .2s;}
+.ch:hover:not(:disabled){transform:scale(1.03) translateY(-2px);}
+.ch:hover::before{opacity:1;}
+.ch.h0{border-color:rgba(255,77,109,.35);}   .ch.h0::before{background:radial-gradient(circle at 50% 0,rgba(255,77,109,.1),transparent 70%);}
+.ch.h1{border-color:rgba(245,200,66,.35);}   .ch.h1::before{background:radial-gradient(circle at 50% 0,rgba(245,200,66,.1),transparent 70%);}
+.ch.h2{border-color:rgba(0,212,255,.35);}    .ch.h2::before{background:radial-gradient(circle at 50% 0,rgba(0,212,255,.08),transparent 70%);}
+.ch.h3{border-color:rgba(0,229,160,.35);}    .ch.h3::before{background:radial-gradient(circle at 50% 0,rgba(0,229,160,.08),transparent 70%);}
+.ch.correct{background:rgba(0,229,160,.16);border-color:var(--mint)!important;transform:scale(1.05);animation:cbounce .35s cubic-bezier(.34,1.56,.64,1);}
+.ch.wrong{background:rgba(255,77,109,.13);border-color:var(--rose)!important;animation:cwaggle .38s ease;}
+.ch:disabled{cursor:default;}
+.ch-em{display:block;font-size:1.3rem;margin-bottom:4px;}
+@keyframes cbounce{0%{transform:scale(1);}50%{transform:scale(1.1);}100%{transform:scale(1.05);}}
+@keyframes cwaggle{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+
+/* Flash */
+.flash{position:absolute;inset:0;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:2.8rem;pointer-events:none;opacity:0;z-index:20;}
+.flash.show{animation:flashpop .55s cubic-bezier(.34,1.56,.64,1) forwards;}
+.flash.ok{background:rgba(0,229,160,.1);}
+.flash.ko{background:rgba(255,77,109,.08);}
+@keyframes flashpop{0%{opacity:0;transform:scale(.2);}40%{opacity:1;transform:scale(1.18);}70%{opacity:1;transform:scale(1);}100%{opacity:0;transform:scale(1);}}
+
+/* Note */
+.note{width:100%;border-radius:14px;padding:14px 18px;font-size:.86rem;line-height:1.6;font-weight:500;display:none;animation:noteIn .3s ease;}
+.note.show{display:block;}
+.note.ok{background:rgba(0,229,160,.07);border:1px solid rgba(0,229,160,.2);color:#80FFD0;}
+.note.ko{background:rgba(255,77,109,.07);border:1px solid rgba(255,77,109,.2);color:#FFAAC0;}
+.note-hdr{font-weight:800;margin-bottom:3px;font-size:.9rem;}
+@keyframes noteIn{from{transform:translateY(7px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+/* Next */
+.btn-next{width:100%;padding:15px;border:none;border-radius:16px;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;font-family:'Playfair Display',serif;font-weight:700;font-style:italic;font-size:1.1rem;cursor:pointer;box-shadow:0 4px 20px rgba(0,212,255,.2);display:none;transition:all .22s cubic-bezier(.34,1.56,.64,1);}
+.btn-next:hover{transform:scale(1.03) translateY(-2px);}
+.btn-next.show{display:block;animation:popIn .32s cubic-bezier(.34,1.56,.64,1);}
+
+/* ── REWARD MODAL ── */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);z-index:200;display:none;align-items:center;justify-content:center;}
+.mbg.open{display:flex;}
+.mcard{background:var(--ink2);border:1px solid rgba(245,200,66,.25);border-radius:28px;padding:44px 48px;text-align:center;width:min(390px,90vw);position:relative;overflow:hidden;animation:popIn .44s cubic-bezier(.34,1.56,.64,1);}
+.mcard::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0,rgba(245,200,66,.08),transparent 60%);}
+.mico{font-size:3.8rem;margin-bottom:10px;filter:drop-shadow(0 0 20px rgba(245,200,66,.5));}
+.mtitle{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:7px;}
+.mxp{display:inline-block;background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.25);border-radius:50px;padding:5px 17px;font-size:.78rem;font-weight:700;color:var(--gold);margin-bottom:14px;}
+.mdesc{color:var(--muted);font-size:.9rem;line-height:1.6;margin-bottom:22px;}
+.mcont{width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--ink);font-family:'Playfair Display',serif;font-weight:700;font-style:italic;font-size:1.1rem;cursor:pointer;transition:all .2s;}
+.mcont:hover{transform:scale(1.04);}
+
+/* CONFETTI */
+.cp{position:fixed;pointer-events:none;z-index:300;border-radius:2px;animation:cpfall linear forwards;}
+@keyframes cpfall{0%{opacity:1;transform:translateY(-20px) rotate(0);}100%{opacity:0;transform:translateY(100vh) rotate(720deg);}}
+
+/* INTRO game screen */
+#g-intro{text-align:center;padding:16px 0;}
+.gi-ico{font-size:4.5rem;margin-bottom:10px;}
+.gi-title{font-family:'Playfair Display',serif;font-weight:900;font-style:italic;font-size:2.4rem;background:linear-gradient(135deg,var(--gold),var(--gold2),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px;}
+.gi-sub{color:var(--muted);font-size:.95rem;line-height:1.65;margin-bottom:26px;max-width:380px;}
+.gi-feats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:26px;max-width:380px;}
+.gi-f{background:var(--ink2);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:14px;font-size:.82rem;font-weight:600;}
+.gi-f span{display:block;font-size:1.4rem;margin-bottom:3px;}
+.gi-start{width:100%;max-width:360px;padding:17px;border:none;border-radius:18px;background:linear-gradient(135deg,var(--rose),var(--violet));color:#fff;font-family:'Playfair Display',serif;font-weight:900;font-style:italic;font-size:1.25rem;cursor:pointer;box-shadow:0 8px 28px var(--gr);transition:all .25s cubic-bezier(.34,1.56,.64,1);}
+.gi-start:hover{transform:scale(1.05) translateY(-3px);}
+
+#g-main{display:none;width:100%;flex-direction:column;align-items:center;gap:14px;}
+
+/* KEYFRAMES */
+@keyframes fadeUp{from{transform:translateY(24px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+@keyframes popIn{0%{transform:scale(.82);opacity:0;}100%{transform:scale(1);opacity:1;}}
+
+/* RESPONSIVE */
+@media(max-width:560px){
+  .dcontent{padding:22px 14px;}
+  .auth-wrap{padding:30px 22px;}
+  .choices{gap:7px;}
+  .ch{padding:13px 9px;font-size:.82rem;}
+  .dnav,.gwrap{padding-left:14px;padding-right:14px;}
+  .combo{padding:10px 12px;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div id="cur"></div><div id="cur2"></div>
+
+<!-- ═══════════════ LANDING ═══════════════ -->
+<div class="screen active" id="s-land">
+  <div class="eyebrow">✦ Entraîneur d'intuition ✦</div>
+  <h1 class="land-h1">Intuition<em>Sense</em></h1>
+  <p class="land-sub">200 questions fascinantes sur les couleurs, les nombres, la nature, la psychologie et les symboles. Teste, mesure et développe ton sixième sens.</p>
+  <div class="land-btns">
+    <button class="btn-gold" onclick="goAuth('login')">✨ Se connecter</button>
+    <button class="btn-ghost" onclick="goAuth('register')">Créer un compte</button>
+  </div>
+  <div class="land-kpis">
+    <div class="kpi"><div class="kpi-v">200</div><div class="kpi-l">Questions</div></div>
+    <div class="kpi"><div class="kpi-v">8</div><div class="kpi-l">Catégories</div></div>
+    <div class="kpi"><div class="kpi-v">10</div><div class="kpi-l">Niveaux</div></div>
+    <div class="kpi"><div class="kpi-v">∞</div><div class="kpi-l">Parties</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════ AUTH ═══════════════ -->
+<div class="screen" id="s-auth">
+  <div class="auth-wrap">
+    <div class="auth-logo">IntuiSense</div>
+    <div class="auth-tag">Éveille ton sixième sens</div>
+    <div class="auth-tabs">
+      <button class="atab on" id="tab-l" onclick="switchTab('login')">Se connecter</button>
+      <button class="atab" id="tab-r" onclick="switchTab('register')">Créer un compte</button>
+    </div>
+    <div class="auth-err" id="auth-err"></div>
+    <div class="fld"><label>Nom d'utilisateur</label><input type="text" id="f-u" placeholder="ton_nom" autocomplete="username"/></div>
+    <div class="fld"><label>Mot de passe</label><input type="password" id="f-p" placeholder="••••••••" autocomplete="current-password"/></div>
+    <div class="fld" id="f-p2w" style="display:none"><label>Confirmer le mot de passe</label><input type="password" id="f-p2" placeholder="••••••••"/></div>
+    <button class="btn-gold" style="width:100%;margin-top:6px" id="auth-btn" data-mode="login" onclick="doAuth()">Se connecter →</button>
+    <span class="auth-back" onclick="show('s-land')">← Retour à l'accueil</span>
+  </div>
+</div>
+
+<!-- ═══════════════ DASHBOARD ═══════════════ -->
+<div class="screen" id="s-dash">
+  <nav class="dnav">
+    <div class="dnav-logo">IntuiSense</div>
+    <div class="dnav-right">
+      <div>
+        <div class="uname" id="nav-n">—</div>
+        <div class="ulvl" id="nav-l">🌱 Novice</div>
+      </div>
+      <div class="avatar" id="nav-av">?</div>
+      <button class="bsm" onclick="logout()">Déconnexion</button>
+    </div>
+  </nav>
+  <div class="dcontent">
+    <div class="dwelcome">
+      <h1>Bonjour, <span class="hiname" id="d-nm">—</span> ✦</h1>
+      <p id="d-sub">Prêt·e à affiner ton intuition aujourd'hui?</p>
+    </div>
+
+    <div class="sgrid">
+      <div class="sbox"><div class="sico">🎯</div><div class="sval" id="d-sc" style="color:var(--gold)">0</div><div class="slbl">Score total</div></div>
+      <div class="sbox"><div class="sico">✅</div><div class="sval" id="d-co" style="color:var(--mint)">0</div><div class="slbl">Bonnes réponses</div></div>
+      <div class="sbox"><div class="sico">📊</div><div class="sval" id="d-pc" style="color:var(--cyan)">—</div><div class="slbl">Précision</div></div>
+      <div class="sbox"><div class="sico">🔥</div><div class="sval" id="d-bs" style="color:var(--rose)">0</div><div class="slbl">Meilleure série</div></div>
+      <div class="sbox"><div class="sico">❓</div><div class="sval" id="d-pl" style="color:var(--violet)">0</div><div class="slbl">Questions jouées</div></div>
+    </div>
+
+    <div class="xp-panel">
+      <div class="xp-hdr"><div class="xp-lname" id="d-lv">🌱 Novice</div><div class="xp-pts" id="d-xpt">0 / 150 XP</div></div>
+      <div class="xp-track"><div class="xp-bar" id="d-xpb" style="width:0%"></div></div>
+      <div class="milestones" id="d-ms"></div>
+    </div>
+
+    <div class="play-ctr">
+      <button class="btn-play" onclick="openGame()">✦ Jouer maintenant ✦</button>
+      <div class="play-hint">200 questions mélangées aléatoirement · Bonus de vitesse et de série</div>
+    </div>
+
+    <div class="sec-title">Catégories</div>
+    <div class="cgrid">
+      <div class="ccard" data-c="colors"     onclick="openGame('colors')">    <span class="cico">🎨</span><div class="cnm">Couleurs</div>    <div class="cct">25 questions</div><div class="cpb"><div class="cpf" id="cp-colors"     style="width:0%"></div></div></div>
+      <div class="ccard" data-c="numbers"    onclick="openGame('numbers')">   <span class="cico">🔢</span><div class="cnm">Nombres</div>     <div class="cct">25 questions</div><div class="cpb"><div class="cpf" id="cp-numbers"    style="width:0%"></div></div></div>
+      <div class="ccard" data-c="nature"     onclick="openGame('nature')">    <span class="cico">🌿</span><div class="cnm">Nature</div>      <div class="cct">25 questions</div><div class="cpb"><div class="cpf" id="cp-nature"     style="width:0%"></div></div></div>
+      <div class="ccard" data-c="intuition"  onclick="openGame('intuition')"> <span class="cico">✨</span><div class="cnm">Intuition</div>   <div class="cct">25 questions</div><div class="cpb"><div class="cpf" id="cp-intuition"  style="width:0%"></div></div></div>
+      <div class="ccard" data-c="symbols"    onclick="openGame('symbols')">   <span class="cico">🔮</span><div class="cnm">Symboles</div>    <div class="cct">25 questions</div><div class="cpb"><div class="cpf" id="cp-symbols"    style="width:0%"></div></div></div>
+      <div class="ccard" data-c="psychology" onclick="openGame('psychology')"><span class="cico">🧠</span><div class="cnm">Psychologie</div> <div class="cct">25 questions</div><div class="cpb"><div class="cpf" id="cp-psychology" style="width:0%"></div></div></div>
+      <div class="ccard" data-c="cosmos"     onclick="openGame('cosmos')">    <span class="cico">🌌</span><div class="cnm">Cosmos</div>      <div class="cct">25 questions</div><div class="cpb"><div class="cpf" id="cp-cosmos"     style="width:0%"></div></div></div>
+      <div class="ccard" data-c="elements"   onclick="openGame('elements')">  <span class="cico">🌊</span><div class="cnm">Éléments</div>    <div class="cct">25 questions</div><div class="cpb"><div class="cpf" id="cp-elements"   style="width:0%"></div></div></div>
+    </div>
+
+    <div class="sec-title">Badges</div>
+    <div class="bdgrid" id="bdg-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ GAME OVERLAY ═══════════════ -->
+<div class="screen" id="s-game">
+  <div class="gwrap">
+    <div class="gtop">
+      <div class="glogo">IntuiSense</div>
+      <button class="gquit" onclick="quitGame()">✕ Quitter</button>
+    </div>
+
+    <!-- Intro -->
+    <div id="g-intro">
+      <div class="gi-ico">🔮</div>
+      <div class="gi-title">IntuiSense</div>
+      <p class="gi-sub">200 questions fascinantes t'attendent. Fais confiance à ton instinct et découvre des anecdotes extraordinaires après chaque réponse!</p>
+      <div class="gi-feats">
+        <div class="gi-f"><span>⚡</span>Timer 10 secondes</div>
+        <div class="gi-f"><span>🔥</span>Bonus de série</div>
+        <div class="gi-f"><span>🧠</span>Anecdotes fascinantes</div>
+        <div class="gi-f"><span>🏆</span>Récompenses</div>
+      </div>
+      <button class="gi-start" onclick="startGame()">✦ Commencer l'aventure ✦</button>
+    </div>
+
+    <!-- Main game -->
+    <div id="g-main">
+      <div class="combo">
+        <div><div class="cv" id="g-sc" style="color:var(--gold)">0</div><div class="cl">Score</div></div>
+        <div><div class="cv" id="g-co" style="color:var(--mint)">0</div><div class="cl">Bons</div></div>
+        <div><div class="cv" id="g-to" style="color:var(--text)">0</div><div class="cl">Total</div></div>
+        <div><div class="cv" id="g-st" style="color:var(--rose)">0🔥</div><div class="cl">Série</div></div>
+        <div><div class="cv" id="g-pc" style="color:var(--cyan)">—</div><div class="cl">Précision</div></div>
+      </div>
+
+      <div class="gxp">
+        <div class="gxp-hdr"><span id="g-lv">🌱 Novice</span><span id="g-xpt">0 / 150 XP</span></div>
+        <div class="gxp-track"><div class="gxp-fill" id="g-xpb" style="width:0%"></div></div>
+      </div>
+
+      <div class="qcard" id="qcard">
+        <div class="flash" id="flash"></div>
+        <div class="qmeta">
+          <div class="qcat" id="qcat">⏳</div>
+          <div class="qno">Q.<span id="qno">1</span></div>
+        </div>
+        <div class="tring-wrap">
+          <div class="tring">
+            <svg class="tsvg" width="68" height="68" viewBox="0 0 68 68">
+              <circle class="ttrack" cx="34" cy="34" r="28"/>
+              <circle class="tprog" id="tprog" cx="34" cy="34" r="28" stroke-dasharray="175.9" stroke-dashoffset="0" stroke="var(--gold)"/>
+            </svg>
+            <div class="tval" id="tval">10</div>
+          </div>
+        </div>
+        <div class="qtext" id="qtext">Chargement…</div>
+        <div class="choices" id="choices"></div>
+      </div>
+
+      <div class="note" id="note"></div>
+      <button class="btn-next" id="btn-next" onclick="nextQ()">Question suivante ✦</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ REWARD MODAL ═══════════════ -->
+<div class="mbg" id="modal">
+  <div class="mcard">
+    <div class="mico" id="m-ico">🏆</div>
+    <div class="mtitle" id="m-title">Niveau supérieur!</div>
+    <div class="mxp" id="m-xp">+50 XP</div>
+    <div class="mdesc" id="m-desc">Incroyable progression!</div>
+    <button class="mcont" onclick="closeModal()">Continuer l'aventure ✦</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  CANVAS BG
+// ═══════════════════════════════════════════════
+(()=>{
+  const c=document.getElementById('bg'),x=c.getContext('2d');
+  let W,H,pts=[];
+  function init(){W=c.width=innerWidth;H=c.height=innerHeight;pts=[];for(let i=0;i<90;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.2+.2,a:Math.random(),da:.003+Math.random()*.007});}
+  function draw(){x.clearRect(0,0,W,H);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.da;if(p.a>1||p.a<0)p.da*=-1;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fillStyle=`rgba(245,200,66,${p.a*.3})`;x.fill();});requestAnimationFrame(draw);}
+  window.addEventListener('resize',init);init();draw();
+})();
+
+// ═══════════════════════════════════════════════
+//  CURSOR
+// ═══════════════════════════════════════════════
+(()=>{
+  const c=document.getElementById('cur'),t=document.getElementById('cur2');
+  let mx=0,my=0,tx=0,ty=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;c.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`;});
+  setInterval(()=>{tx+=(mx-tx)*.15;ty+=(my-ty)*.15;t.style.transform=`translate(${tx}px,${ty}px) translate(-50%,-50%)`;},16);
+})();
+
+// ═══════════════════════════════════════════════
+//  AUTH / USER STORE (localStorage)
+// ═══════════════════════════════════════════════
+const DB=()=>JSON.parse(localStorage.getItem('is2_db')||'{}');
+const saveDB=d=>localStorage.setItem('is2_db',JSON.stringify(d));
+const getSession=()=>localStorage.getItem('is2_sess')||null;
+const setSession=u=>localStorage.setItem('is2_sess',u);
+const clearSession=()=>localStorage.removeItem('is2_sess');
+const getUser=()=>{const u=getSession();if(!u)return null;return DB()[u]||null;};
+const saveUser=(u,d)=>{const db=DB();db[u]=d;saveDB(db);};
+const freshProfile=u=>({username:u,passwordHash:'',score:0,correct:0,total:0,streak:0,bestStreak:0,xp:0,level:0,catCorrect:{},catPlayed:{},shownRewards:[]});
+
+// ═══════════════════════════════════════════════
+//  SCREEN MANAGER
+// ═══════════════════════════════════════════════
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+function goAuth(mode){show('s-auth');switchTab(mode);document.getElementById('f-u').value='';document.getElementById('f-p').value='';document.getElementById('f-p2').value='';document.getElementById('auth-err').style.display='none';}
+
+function switchTab(mode){
+  document.getElementById('tab-l').classList.toggle('on',mode==='login');
+  document.getElementById('tab-r').classList.toggle('on',mode==='register');
+  document.getElementById('f-p2w').style.display=mode==='register'?'block':'none';
+  const btn=document.getElementById('auth-btn');
+  btn.textContent=mode==='login'?'Se connecter →':'Créer mon compte →';
+  btn.dataset.mode=mode;
+  document.getElementById('auth-err').style.display='none';
+}
+
+function doAuth(){
+  const mode=document.getElementById('auth-btn').dataset.mode||'login';
+  const u=document.getElementById('f-u').value.trim().toLowerCase();
+  const p=document.getElementById('f-p').value;
+  const p2=document.getElementById('f-p2').value;
+  const err=document.getElementById('auth-err');
+  const setErr=msg=>{err.textContent=msg;err.style.display='block';};
+  err.style.display='none';
+  if(!u||u.length<2)return setErr('Le nom doit avoir au moins 2 caractères.');
+  if(!p||p.length<4)return setErr('Le mot de passe doit avoir au moins 4 caractères.');
+  const db=DB();
+  if(mode==='register'){
+    if(p!==p2)return setErr('Les mots de passe ne correspondent pas.');
+    if(db[u])return setErr('Ce nom est déjà utilisé.');
+    const prof=freshProfile(u);prof.passwordHash=btoa(unescape(encodeURIComponent(p)));
+    saveUser(u,prof);setSession(u);openDash();
+  } else {
+    if(!db[u]||db[u].passwordHash!==btoa(unescape(encodeURIComponent(p))))return setErr('Identifiants incorrects.');
+    setSession(u);openDash();
+  }
+}
+function logout(){clearSession();show('s-land');}
+
+// ═══════════════════════════════════════════════
+//  LEVELS & BADGES
+// ═══════════════════════════════════════════════
+const LEVELS=[
+  {name:'🌱 Novice',xp:0},{name:'⚡ Éveillé·e',xp:150},{name:'🔮 Intuitif·ve',xp:350},
+  {name:'🌙 Sensitif·ve',xp:650},{name:'🌟 Visionnaire',xp:1050},
+  {name:'🦋 Maître',xp:1600},{name:'✦ Illuminé·e',xp:2300},
+  {name:'🌌 Cosmique',xp:3200},{name:'🔱 Transcendant·e',xp:4500},
+  {name:'✨ Sage Absolu·e',xp:6500}
+];
+const BADGES=[
+  {id:'b1',  ico:'🌟',nm:'Premier éveil',    desc:'1ère bonne réponse',      ok:p=>p.correct>=1},
+  {id:'b2',  ico:'🔥',nm:'Trinité',          desc:'3 bonnes de suite',        ok:p=>p.bestStreak>=3},
+  {id:'b3',  ico:'⚡',nm:'Série de 5',       desc:'5 bonnes de suite',        ok:p=>p.bestStreak>=5},
+  {id:'b4',  ico:'💥',nm:'Décathlète',       desc:'10 bonnes de suite',       ok:p=>p.bestStreak>=10},
+  {id:'b5',  ico:'🌊',nm:'Flux infini',      desc:'20 bonnes de suite',       ok:p=>p.bestStreak>=20},
+  {id:'b6',  ico:'🎯',nm:'Vif-argent',       desc:'70% précision (min 20)',   ok:p=>p.total>=20&&p.correct/p.total>=.7},
+  {id:'b7',  ico:'💎',nm:'Cristal',          desc:'85% précision (min 30)',   ok:p=>p.total>=30&&p.correct/p.total>=.85},
+  {id:'b8',  ico:'👁️',nm:'Troisième œil',   desc:'95% précision (min 50)',   ok:p=>p.total>=50&&p.correct/p.total>=.95},
+  {id:'b9',  ico:'📚',nm:'Érudit·e',         desc:'50 questions jouées',      ok:p=>p.total>=50},
+  {id:'b10', ico:'🏛️',nm:'Philosophe',      desc:'200 questions jouées',     ok:p=>p.total>=200},
+  {id:'b11', ico:'👑',nm:'Oracle',           desc:'500 questions jouées',     ok:p=>p.total>=500},
+  {id:'b12', ico:'🔮',nm:'Maître des sens',  desc:'Tous les niveaux débloqués',ok:p=>p.level>=9},
+];
+
+const lvlOf=xp=>{let l=0;for(let i=LEVELS.length-1;i>=0;i--)if(xp>=LEVELS[i].xp){l=i;break;}return l;};
+const xpNext=lv=>lv+1<LEVELS.length?LEVELS[lv+1].xp:LEVELS[LEVELS.length-1].xp;
+
+// ═══════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════
+function openDash(){refreshDash();show('s-dash');}
+
+function refreshDash(){
+  const p=getUser();if(!p)return;
+  const lv=lvlOf(p.xp);
+  document.getElementById('nav-n').textContent=p.username;
+  document.getElementById('nav-av').textContent=p.username[0].toUpperCase();
+  document.getElementById('nav-l').textContent=LEVELS[lv].name;
+  document.getElementById('d-nm').textContent=p.username;
+  document.getElementById('d-sc').textContent=p.score.toLocaleString();
+  document.getElementById('d-co').textContent=p.correct.toLocaleString();
+  document.getElementById('d-pc').textContent=p.total>0?Math.round(p.correct/p.total*100)+'%':'—';
+  document.getElementById('d-bs').textContent=p.bestStreak;
+  document.getElementById('d-pl').textContent=p.total.toLocaleString();
+  document.getElementById('d-lv').textContent=LEVELS[lv].name;
+  const nx=xpNext(lv),cx=LEVELS[lv].xp,pct=nx>cx?Math.min(100,Math.round((p.xp-cx)/(nx-cx)*100)):100;
+  document.getElementById('d-xpt').textContent=p.xp.toLocaleString()+' / '+nx.toLocaleString()+' XP';
+  document.getElementById('d-xpb').style.width=pct+'%';
+  // milestones
+  const mc=document.getElementById('d-ms');mc.innerHTML='';
+  LEVELS.forEach((l,i)=>{const s=document.createElement('span');s.className='ms'+(p.xp>=l.xp?' done':'');s.textContent=l.name;mc.appendChild(s);});
+  // category bars
+  const cats=['colors','numbers','nature','intuition','symbols','psychology','cosmos','elements'];
+  cats.forEach(c=>{const pl=p.catPlayed&&p.catPlayed[c]||0;const co=p.catCorrect&&p.catCorrect[c]||0;const pctc=pl>0?Math.min(100,Math.round(co/pl*100)):0;document.getElementById('cp-'+c).style.width=pctc+'%';});
+  // badges
+  const bg=document.getElementById('bdg-grid');bg.innerHTML='';
+  BADGES.forEach(b=>{const e=b.ok(p);const el=document.createElement('div');el.className='bdg '+(e?'earned':'locked');el.innerHTML=`<span class="bdg-ico">${b.ico}</span><div><div class="bdg-nm">${b.nm}</div><div class="bdg-desc">${b.desc}</div></div>`;bg.appendChild(el);});
+  // greeting
+  const g=['Prêt·e à affiner ton intuition?','Chaque question te rapproche du génie.','Ton sixième sens t\'attend!','L\'intuition s\'affûte avec la pratique!'];
+  document.getElementById('d-sub').textContent=g[Math.floor(Math.random()*g.length)];
+}
+
+// ═══════════════════════════════════════════════
+//  200 QUESTIONS (25 par catégorie × 8 = 200)
+// ═══════════════════════════════════════════════
+const QUESTIONS=[
+  // ── COULEURS (25) ──
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur est universellement associée à la passion amoureuse?',o:['Le rouge','Le rose','Le violet','Le noir'],a:0,n:'Le rouge stimule le rythme cardiaque — des études prouvent qu\'il augmente l\'attraction physique.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur calme le plus le système nerveux selon la science?',o:['Le vert','Le bleu','Le blanc','Le gris'],a:1,n:'Le bleu abaisse la pression artérielle de 5 à 10% en moyenne — utilisé en chromothérapie clinique.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur est la plus visible à l\'œil humain?',o:['Le rouge','Le jaune','Le vert','L\'orange'],a:2,n:'Le vert occupe le centre du spectre visible humain — les casques de pompiers sont passés au vert!'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur favorise la créativité selon les études de Mehta & Zhu (2009)?',o:['Le vert','Le rouge','Le bleu','Le jaune'],a:2,n:'Le bleu active la pensée exploratoire; le rouge la précision — choisissez selon votre tâche!'},
+  {c:'colors',l:'🎨 Couleurs',q:'Dans quelle couleur peint-on les cellules d\'isolement pour calmer les détenus?',o:['Bleu pastel','Rose Baker-Miller','Jaune citron','Vert menthe'],a:1,n:'Le rose Baker-Miller réduit l\'agressivité en 15 minutes — dit "Drunk Tank Pink".'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur stimule l\'appétit — exploitée par les fast-foods?',o:['L\'orange','Le vert','Le bleu','Le blanc'],a:0,n:'L\'orange et le rouge stimulent l\'appétit — McDonald\'s, Burger King et KFC l\'utilisent délibérément.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur est absente du spectre visible (n\'existe pas en longueur d\'onde)?',o:['Le rose/magenta','Le cyan','L\'indigo','Le violet'],a:0,n:'Le magenta n\'a pas de longueur d\'onde — c\'est une construction du cerveau pour combler l\'écart rouge-violet!'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur est associée au chakra du troisième œil (intuition)?',o:['Le violet','L\'indigo','Le bleu','Le cyan'],a:1,n:'L\'indigo est lié au chakra Ajna — siège de la clairvoyance et de l\'intuition dans la tradition hindoue.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur est considérée "royale" en Occident depuis l\'Antiquité?',o:['Le pourpre','Le bleu','L\'or','Le rouge'],a:0,n:'Le pourpre (Tyrien) venait de 12 000 mollusques murex par gramme — plus cher que l\'or!'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur les nourrissons distinguent-ils en premier?',o:['Le rouge','Le vert','Le bleu','Le jaune'],a:0,n:'Le rouge est la première couleur distinguée par les bébés à 2-3 semaines de vie.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur perçoivent les abeilles mais pas les humains?',o:['L\'ultraviolet','Le rouge','Le vert','Le jaune'],a:0,n:'Les abeilles voient l\'UV — les fleurs ont des motifs UV comme des pistes d\'atterrissage!'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur associe-t-on au deuil en Chine?',o:['Le blanc','Le noir','Le violet','Le gris'],a:0,n:'En Chine et en Inde, le blanc est la couleur du deuil — le noir est occidental.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur est paradoxalement la plus chaude en physique?',o:['Le rouge','Le blanc-bleu','Le jaune','L\'orange'],a:1,n:'Une étoile bleue est bien plus chaude qu\'une rouge — contrairement à notre intuition!'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur améliore la force physique momentanément?',o:['Le rouge','Le bleu','Le vert','Le jaune'],a:0,n:'Des haltères rouges sont perçues comme plus légères — le rouge active le système nerveux sympathique.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur représente la chance au Vietnam et en Chine?',o:['Le rouge','Le jaune','L\'or','Le vert'],a:0,n:'Le rouge est la couleur du bonheur, de la prospérité et de la chance en Asie orientale.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur est statistiquement la préférée dans le monde?',o:['Le bleu','Le vert','Le rouge','Le violet'],a:0,n:'Le bleu est la couleur préférée de ~40% de la population mondiale — toutes cultures confondues.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur était interdite au peuple en Chine impériale?',o:['Le jaune impérial','Le rouge','Le violet','Le doré'],a:0,n:'Le jaune impérial (huang) était exclusif à l\'Empereur — le porter était punissable de mort.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur de lumière perturbe le moins la mélatonine?',o:['Le rouge orangé','Le bleu vif','Le vert','Le blanc'],a:0,n:'La lumière rouge/ambre interfère peu avec la mélatonine — idéale le soir pour le sommeil.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur les taureaux ne peuvent-ils pas voir?',o:['Le rouge (ils sont daltoniens)','Le bleu','Le vert','Le jaune'],a:0,n:'Les taureaux sont daltoniens — c\'est le mouvement du tissu, pas le rouge, qui les irrite!'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur est considérée comme portant malheur dans le théâtre?',o:['Le vert','Le noir','Le rouge','Le blanc'],a:0,n:'Le vert est tabou sur scène depuis Molière — mort sous des projecteurs verts colorés au vert-de-gris.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur rend une pièce perçue plus grande visuellement?',o:['Le blanc ou le clair froid','Le rouge','Le noir','Le brun'],a:0,n:'Les couleurs claires et froides donnent une illusion d\'espace — effet optique prouvé en architecture.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur est la plus rare dans la nature pour les fleurs?',o:['Le bleu pur','Le noir','Le violet','Le vert'],a:0,n:'Le bleu pur est très rare chez les fleurs — peu de plantes produisent le pigment bleu stable.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur améliore la mémoire des détails selon les études?',o:['Le rouge','Le bleu','Le vert','Le jaune'],a:0,n:'Elliot (2009): le rouge améliore la mémoire des détails précis — le bleu favorise la créativité.'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quel phénomène crée les couleurs d\'une bulle de savon?',o:['Interférence des films minces','Réfraction','Diffraction seule','Réflexion totale'],a:0,n:'L\'interférence de la lumière sur les deux surfaces du film crée les irisations — épaisseur de nanomètres!'},
+  {c:'colors',l:'🎨 Couleurs',q:'Quelle couleur est associée à l\'abondance et la guérison en chromothérapie?',o:['Le vert','Le jaune','Le bleu','Le rose'],a:0,n:'Le vert est la couleur du cœur en chromothérapie — associé à la croissance et la guérison émotionnelle.'},
+
+  // ── NOMBRES (25) ──
+  {c:'numbers',l:'🔢 Nombres',q:'Quel chiffre est le plus souvent choisi "au hasard" entre 1 et 10?',o:['3','5','7','9'],a:2,n:'Le 7 est choisi par ~30% des gens — appelé le "nombre préféré de l\'humanité"!'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel est le rapport doré (nombre d\'or) approximativement?',o:['1.618','1.414','1.732','2.718'],a:0,n:'φ = 1.618... apparaît dans les coquilles, les fleurs, l\'architecture et les proportions du visage.'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel nombre est considéré chanceux en Chine?',o:['8','6','9','3'],a:0,n:'Le 8 (bā) ressemble au mot "prospérité" (fā) — les Chinois paient des fortunes pour l\'avoir en plaque.'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel est le seul chiffre pair qui est premier?',o:['2','4','6','8'],a:0,n:'2 est le seul nombre premier pair — tous les autres premiers sont impairs.'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quelle séquence décrit la croissance en spirale dans la nature?',o:['Fibonacci','Collatz','Goldbach','Kaprekar'],a:0,n:'La suite 0,1,1,2,3,5,8,13... décrit les spirales des coquilles, tournesols et galaxies!'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel nombre est considéré malchanceux en Italie?',o:['13','17','7','11'],a:1,n:'En Italie, 17 est malchanceux car XVII en romain = VIXI en latin, soit "j\'ai vécu" (je suis mort).'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quelle heure est la plus souvent remarquée comme "coïncidence"?',o:['11:11','22:22','12:12','00:00'],a:0,n:'Le 11:11 est le phénomène de synchronicité numérique le plus documenté — biais d\'attention ou signe?'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel est le nombre de neurones dans le cerveau humain?',o:['86 milliards','100 millions','10 milliards','1 trillion'],a:0,n:'86 milliards de neurones — autant que le nombre d\'étoiles dans la Voie lactée!'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel est le premier nombre transcendant découvert?',o:['π (pi)','e','φ','√2'],a:0,n:'π a été prouvé transcendant par Lindemann en 1882 — ne peut être racine d\'aucun polynôme.'},
+  {c:'numbers',l:'🔢 Nombres',q:'Combien de pétales ont les fleurs selon la suite de Fibonacci?',o:['3, 5, 8 ou 13','2, 4, 6 ou 8','9, 18 ou 27','10, 20 ou 30'],a:0,n:'Les marguerites ont 13, 21 ou 34 pétales — toujours un nombre Fibonacci!'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quelle est la valeur de e (constante d\'Euler)?',o:['2.71828','2.14159','3.14159','1.41421'],a:0,n:'e = 2.71828... est la base du logarithme naturel — fondamental en croissance exponentielle.'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel est le théorème des 4 couleurs?',o:['4 couleurs suffisent pour toute carte','3 couleurs','6 couleurs','Infini'],a:0,n:'Toute carte planaire peut être coloriée avec 4 couleurs max — prouvé par ordinateur en 1976!'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel est le nombre de Ramanujan (plus célèbre nombre taxicab)?',o:['1729','4104','13832','40033'],a:0,n:'1729 = 1³+12³ = 9³+10³ — Hardy l\'a mentionné à Ramanujan qui a répondu instantanément!'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel est l\'angle intérieur d\'un hexagone régulier?',o:['120°','90°','108°','135°'],a:0,n:'120° par angle — c\'est pourquoi les abeilles construisent des alvéoles hexagonales (maximum d\'espace).'},
+  {c:'numbers',l:'🔢 Nombres',q:'Combien de km/h tourne la Terre à l\'équateur?',o:['1 670 km/h','1000 km/h','500 km/h','3000 km/h'],a:0,n:'1 670 km/h soit 0.46 km/s — Mach 1.3! On ne le ressent pas car tout accélère ensemble.'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel est le plus grand nombre utilisé dans une preuve mathématique?',o:['TREE(3)','Graham','Googolplex','Skewes'],a:0,n:'TREE(3) est inimaginablement grand — bien au-delà de Graham ou Googolplex.'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quelle est la formule d\'Euler la plus "belle" selon les mathématiciens?',o:['e^(iπ)+1=0','a²+b²=c²','E=mc²','F=ma'],a:0,n:'e^(iπ)+1=0 relie les 5 constantes fondamentales — élue équation la plus belle dans des sondages.'},
+  {c:'numbers',l:'🔢 Nombres',q:'Combien de battements fait le cœur humain en une vie (80 ans)?',o:['~3 milliards','1 milliard','500 millions','10 milliards'],a:0,n:'~3 milliards de battements en 80 ans — sans jamais s\'arrêter pour se reposer!'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel est le poids moyen du cerveau humain?',o:['1 400 g','2 000 g','800 g','1 000 g'],a:0,n:'1 400g = 2% du poids corporel mais 20% de la consommation d\'énergie totale!'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel pourcentage de l\'ADN humain est "codant" (fait des protéines)?',o:['1.5%','50%','25%','90%'],a:0,n:'Seulement 1.5% code des protéines — le reste régule, structure ou est dit "junk DNA".'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quelle est la fréquence Schumann de la Terre?',o:['7.83 Hz','60 Hz','50 Hz','100 Hz'],a:0,n:'7.83 Hz est la fréquence de résonance de la cavité Terre-ionosphère — proche des ondes alpha cérébrales!'},
+  {c:'numbers',l:'🔢 Nombres',q:'Combien de galaxies dans l\'univers observable?',o:['2 trillions','100 milliards','1 milliard','10 millions'],a:0,n:'~2 trillions de galaxies — révisé en 2016 par Hubble, 10× plus que l\'estimation précédente!'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel est le nombre d\'or dans les spirales du tournesol?',o:['137.5° (angle d\'or)','90°','120°','180°'],a:0,n:'Chaque graine est tournée de 137.5° (angle d\'or) — maximise la densité d\'emballage!'},
+  {c:'numbers',l:'🔢 Nombres',q:'Combien d\'étoiles sont visibles à l\'œil nu depuis la Terre?',o:['~5 000','100 millions','10 000','1 milliard'],a:0,n:'~5 000 étoiles visibles sans instrument par ciel totalement dégagé.'},
+  {c:'numbers',l:'🔢 Nombres',q:'Quel est le pH du sang humain normal?',o:['7.4','7.0','6.8','8.0'],a:0,n:'Le sang est légèrement basique à 7.4 — une variation de 0.4 peut être mortelle!'},
+
+  // ── NATURE (25) ──
+  {c:'nature',l:'🌿 Nature',q:'Quel animal symbolise la transformation universellement?',o:['Le papillon','L\'aigle','Le loup','La tortue'],a:0,n:'Le papillon représente la métamorphose dans toutes les cultures humaines — mort et renaissance.'},
+  {c:'nature',l:'🌿 Nature',q:'Quel arbre vit le plus longtemps sur Terre?',o:['Le pin Bristlecone','Le séquoia','Le baobab','Le chêne'],a:0,n:'Methuselah, un pin Bristlecone de 4 900 ans en Californie — le plus vieil arbre vivant connu.'},
+  {c:'nature',l:'🌿 Nature',q:'Quelle plante peut croître de 91 cm en une seule journée?',o:['Le bambou','L\'herbe','Le maïs','La fougère'],a:0,n:'Certains bambous poussent de 91 cm (3 pieds) en 24h — visible à l\'œil nu!'},
+  {c:'nature',l:'🌿 Nature',q:'Quel oiseau est le seul capable de vol en arrière?',o:['Le colibri','Le martin-pêcheur','L\'aigle','Le perroquet'],a:0,n:'Le colibri est le seul oiseau capable de vol stationnaire ET en arrière — 80 battements/seconde!'},
+  {c:'nature',l:'🌿 Nature',q:'Quelle plante carnivore ferme son piège en 1/10 de seconde?',o:['La dionée muscipula','La sarracénie','L\'utriculaire','La grassette'],a:0,n:'La dionée (Venus flytrap) est parmi les réflexes les plus rapides du règne végétal!'},
+  {c:'nature',l:'🌿 Nature',q:'Quel animal a le plus grand cerveau relativement à sa taille?',o:['La fourmi','Le dauphin','L\'humain','La pie'],a:0,n:'La fourmi a un cerveau représentant 14% de sa masse corporelle — 3× plus que l\'humain en proportion!'},
+  {c:'nature',l:'🌿 Nature',q:'Quelle fleur symbolise la renaissance dans l\'hindouisme et le bouddhisme?',o:['Le lotus','La rose','L\'iris','Le lys'],a:0,n:'Le lotus naît dans la boue et s\'élève pur — symbole universel de renaissance spirituelle.'},
+  {c:'nature',l:'🌿 Nature',q:'Quel animal peut détecter un champ magnétique terrestre?',o:['Le renne','Le chat','L\'humain (faiblement)','Le chien'],a:0,n:'Les rennes ont des photorécepteurs oculaires sensibles à l\'UV et au champ magnétique!'},
+  {c:'nature',l:'🌿 Nature',q:'Quel champignon lie les arbres en un réseau souterrain?',o:['Les mycorhizes (Wood Wide Web)','La truffe','Le pleurote','La shiitake'],a:0,n:'Le "Wood Wide Web" mycorhizien permet aux arbres d\'échanger nutriments et signaux d\'alerte!'},
+  {c:'nature',l:'🌿 Nature',q:'Quel insecte communique par danses élaborées?',o:['L\'abeille','La fourmi','Le criquet','Le papillon'],a:0,n:'L\'abeille mellifère effectue des danses en 8 pour indiquer la direction et la distance des fleurs!'},
+  {c:'nature',l:'🌿 Nature',q:'Quel animal peut survivre au vide de l\'espace?',o:['Le tardigrade','La fourmi','L\'escargot','La mouche'],a:0,n:'Le tardigrade en cryptobiose survit dans le vide, -270°C et des radiations mortelles!'},
+  {c:'nature',l:'🌿 Nature',q:'Quel requin peut vivre jusqu\'à 400 ans?',o:['Le requin du Groenland','Le grand blanc','Le requin baleine','Le renard marin'],a:0,n:'Le requin du Groenland est le vertébré le plus longévif connu — 400 ans documentés!'},
+  {c:'nature',l:'🌿 Nature',q:'Quelle plante absorbe les polluants et purifie l\'eau naturellement?',o:['La jacinthe d\'eau','Le nénuphar','L\'algue verte','Le jonc'],a:0,n:'La jacinthe d\'eau absorbe les nitrates et polluants avec une efficacité extraordinaire.'},
+  {c:'nature',l:'🌿 Nature',q:'Quel animal migre le plus loin chaque année?',o:['La sterne arctique','La baleine grise','Le monarque','L\'hirondelle'],a:0,n:'La sterne arctique parcourt 70 000 km/an entre les pôles — record absolu du règne animal!'},
+  {c:'nature',l:'🌿 Nature',q:'Quel oiseau peut mémoriser l\'emplacement de 1000 cachettes?',o:['La mésange à tête noire','Le corbeau','Le geai bleu','Le pic'],a:0,n:'La mésange à tête noire mémorise +1000 emplacements de nourriture — hippocampe surdéveloppé!'},
+  {c:'nature',l:'🌿 Nature',q:'Quelle graine peut germer après 1300 ans?',o:['Le lotus sacré','Le blé antique','La datte','Le pin'],a:0,n:'Une graine de lotus vieille de 1 300 ans a germé et fleuri en 2005 en Israël!'},
+  {c:'nature',l:'🌿 Nature',q:'Quelle épice est plus précieuse que l\'or au poids?',o:['Le safran','La vanille','Le poivre','La cardamome'],a:0,n:'Le safran (stigmates de crocus) peut coûter jusqu\'à 30 000$/kg — le plus cher du monde.'},
+  {c:'nature',l:'🌿 Nature',q:'Quelle créature marine produit le son le plus fort de la nature?',o:['La crevette pistolet','La baleine bleue','Le kookaburra','Le lion des mers'],a:0,n:'La crevette pistolet produit 218 dB en faisant claquer sa pince — crée une cavitation!'},
+  {c:'nature',l:'🌿 Nature',q:'Quel arbre est sacré pour le plus grand nombre de religions?',o:['Le figuier sacré','L\'olivier','Le lotus','Le cèdre'],a:0,n:'Le Ficus religiosa (Bodhi tree) est sacré dans l\'hindouisme, le bouddhisme et le jaïnisme.'},
+  {c:'nature',l:'🌿 Nature',q:'Quelle plante est la plus toxique en Europe?',o:['L\'aconit','La belladone','La ciguë','La digitale'],a:0,n:'L\'aconit contient de l\'aconitine — quelques milligrammes suffisent pour être fatal.'},
+  {c:'nature',l:'🌿 Nature',q:'Quel phénomène crée les anneaux de fée ("fairy rings") dans les prés?',o:['La croissance centrifuge des mycéliums','L\'éclair','Le vent','Les fées'],a:0,n:'Les ronds de sorcières sont créés par la croissance radiale des mycéliums fongiques.'},
+  {c:'nature',l:'🌿 Nature',q:'Quel arbre communique par phéromones d\'alerte?',o:['L\'acacia','Le chêne','Le pin','Le bouleau'],a:0,n:'Les acacias émettent de l\'éthylène pour avertir les arbres voisins de la présence d\'herbivores!'},
+  {c:'nature',l:'🌿 Nature',q:'Quel son de la nature a le plus d\'effet thérapeutique prouvé?',o:['Le chant des oiseaux','La pluie','Les vagues','Le vent'],a:0,n:'Le chant des oiseaux réduit le cortisol de ~10% et améliore l\'humeur — études prouvées.'},
+  {c:'nature',l:'🌿 Nature',q:'Quel phénomène optique crée un arc-en-ciel?',o:['Réfraction + réflexion interne','Diffraction seule','Dispersion seule','Réflexion seule'],a:0,n:'Réfraction à l\'entrée + réflexion interne + réfraction à la sortie = arc-en-ciel complet.'},
+  {c:'nature',l:'🌿 Nature',q:'Quelle espèce a développé l\'agriculture avant les humains?',o:['La fourmi coupeuse (Atta)','L\'abeille','Le termite','La guêpe'],a:0,n:'Les fourmis Atta cultivent des champignons depuis 50 millions d\'années — 50M ans avant l\'humain!'},
+
+  // ── INTUITION (25) ──
+  {c:'intuition',l:'✨ Intuition',q:'Où ressent-on l\'intuition physiquement en premier?',o:['Dans le ventre','Dans la tête','Dans le cœur','Dans les mains'],a:0,n:'Le "gut feeling" est neurologique — l\'intestin possède ~500 millions de neurones (2e cerveau)!'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel état cérébral favorise le plus l\'intuition?',o:['État alpha (8-12 Hz)','Stress intense','Concentration maximale','Sommeil profond'],a:0,n:'L\'état alpha est la porte entre conscient et inconscient — relaxation alerte, méditation légère.'},
+  {c:'intuition',l:'✨ Intuition',q:'La première impression est exacte dans quel pourcentage selon les études?',o:['~76-85%','~50%','~30%','~95%'],a:0,n:'Ambady & Rosenthal: 76-85% de précision des premières impressions en 2 secondes.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel sens est le plus lié à la mémoire émotionnelle?',o:['L\'odorat','La vue','L\'ouïe','Le toucher'],a:0,n:'L\'olfactif est connecté directement au système limbique — siège de l\'émotion et de la mémoire.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quelle région du cerveau traite l\'intuition?',o:['L\'insula','Le cortex préfrontal','Le cervelet','L\'hippocampe'],a:0,n:'L\'insula intègre les signaux corporels (intéroception) — base neurologique de l\'intuition.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel pourcentage du traitement cérébral est inconscient?',o:['~95-99%','~50%','~75%','~30%'],a:0,n:'95 à 99% du traitement cérébral est inconscient — l\'intuition EST cet iceberg!'},
+  {c:'intuition',l:'✨ Intuition',q:'Qu\'est-ce que le "thin-slicing" de Gladwell?',o:['Jugements ultra-rapides précis','Analyse détaillée','Méditation','Brainstorming'],a:0,n:'En 2 secondes d\'observation, le cerveau traite autant d\'information qu\'en 2 heures d\'analyse.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quelle glande est associée au "troisième œil"?',o:['La glande pinéale','L\'hypophyse','Le thymus','La thyroïde'],a:0,n:'La glande pinéale (épiphyse) est associée au 6e chakra — sécrète la mélatonine et serait liée à la DMT.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel chercheur a montré que le cœur "sait" avant le cerveau?',o:['Rollin McCraty (HeartMath)','Daniel Kahneman','Antonio Damasio','Robert Lanza'],a:0,n:'HeartMath Institute: le cœur envoie des signaux au cerveau ~6 secondes avant un stimulus émotionnel!'},
+  {c:'intuition',l:'✨ Intuition',q:'Quelle est la "marker somatique" de Damasio?',o:['Sensation corporelle guidant les décisions','Un marqueur génétique','Une marque cognitive','Un signal chimique'],a:0,n:'Damasio: les émotions corporelles guident les décisions rationnelles — l\'intuition incarnée!'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel neuroscientifique a montré que les décisions précèdent la conscience?',o:['Benjamin Libet','Antonio Damasio','Daniel Kahneman','V.S. Ramachandran'],a:0,n:'Libet (1983): l\'activité cérébrale précède la conscience de décider de 550ms — libre arbitre remis en question!'},
+  {c:'intuition',l:'✨ Intuition',q:'Quelle pratique développe le plus l\'intuition scientifiquement?',o:['La méditation de pleine conscience','La lecture','Le sport','Le jeûne'],a:0,n:'La méditation augmente la densité de matière grise dans l\'insula — siège neurologique de l\'intuition.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel facteur détruit le plus l\'intuition?',o:['Le stress chronique','Le manque de sommeil','La mauvaise alimentation','La fatigue'],a:0,n:'Le cortisol du stress chronique désactive l\'insula — littéralement débranche l\'intuition!'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel est l\'état de "flow" en lien avec l\'intuition?',o:['Intuition optimale en action','Méditation profonde','Sommeil REM','Transe hypnotique'],a:0,n:'Le flow (Csikszentmihalyi): performance optimale intuitive — action sans pensée consciente.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel philosophe a dit "Le cœur a ses raisons que la raison ne connaît point"?',o:['Pascal','Descartes','Rousseau','Voltaire'],a:0,n:'Blaise Pascal (Pensées, 1670) — la phrase la plus célèbre sur l\'intelligence intuitive du cœur.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel test prouve scientifiquement la précision intuitive?',o:['L\'Iowa Gambling Task','Le test de Rorschach','L\'MMPI','Le MBTI'],a:0,n:'L\'Iowa Gambling Task: les sujets intuitent les bonnes cartes AVANT d\'en être conscients (Damasio)!'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel est l\'état hypnagogique en lien avec l\'intuition?',o:['Entre éveil et sommeil','Sommeil profond','Méditation profonde','Rêve lucide'],a:0,n:'Edison et Tesla s\'endormaient en tenant une bille — à la limite du sommeil, état d\'intuition maximale.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quelle est la "bande passante" de l\'inconscient vs le conscient?',o:['11 millions vs 40 bits/sec','Égaux','Conscient plus rapide','Aléatoire'],a:0,n:'L\'inconscient traite 11M bits/sec vs 40 pour la conscience — l\'intuition EST cet inconscient!'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel concept bouddhiste s\'apparente à l\'intuition pure?',o:['Prajna (sagesse directe)','Karma','Dharma','Samsara'],a:0,n:'Prajna est la sagesse intuitive directe — perception sans médiation conceptuelle en bouddhisme.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel phénomène mesure HeartMath comme indicateur d\'intuition?',o:['La cohérence cardiaque','La fréquence alpha','La résistance galvanique','L\'IRMf'],a:0,n:'La cohérence cardiaque à 0.1 Hz synchronise cœur, cerveau et intuition selon HeartMath Research.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel modèle décrit l\'intuition comme "Système 1"?',o:['Kahneman (Système 1 et 2)','Maslow','Gardner','Sternberg'],a:0,n:'Kahneman: Système 1 = rapide, intuitif, automatique. Système 2 = lent, analytique, délibéré.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quelle vibration sonore est associée à la glande pinéale?',o:['963 Hz','528 Hz','432 Hz','440 Hz'],a:0,n:'963 Hz est associé à l\'activation de la glande pinéale et à la "conscience supérieure" en sonothérapie.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel philosophe a dit que l\'intuition est la forme suprême du savoir?',o:['Henri Bergson','Kant','Nietzsche','Hegel'],a:0,n:'Bergson: l\'intuition dépasse l\'intelligence analytique pour saisir directement la durée et la vie.'},
+  {c:'intuition',l:'✨ Intuition',q:'Qu\'est-ce que le "focusing" de Gendlin?',o:['Écouter la sensation corporelle diffuse','Se concentrer sur un objet','La visualisation','La respiration'],a:0,n:'Le "focusing" écoute le "felt sense" — la sensation corporelle floue qui porte l\'intuition non verbalisée.'},
+  {c:'intuition',l:'✨ Intuition',q:'Quel aliment améliore la connexion intestin-cerveau (intuition intestinale)?',o:['Les probiotiques','La viande rouge','Le sucre','Le café'],a:0,n:'Le microbiome intestinal influence directement l\'axe intestin-cerveau — microbiome sain = intuition renforcée!'},
+
+  // ── SYMBOLES (25) ──
+  {c:'symbols',l:'🔮 Symboles',q:'Quel symbole représente l\'éternité et l\'éternel retour universellement?',o:['L\'Ouroboros','La spirale','La croix','Le cercle'],a:0,n:'L\'Ouroboros (serpent se mordant la queue) symbolise l\'éternité et le cycle de l\'univers dans toutes les cultures.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que représente le symbole ☯️ (Yin-Yang)?',o:['L\'équilibre des opposés complémentaires','Le bien vs le mal','Le masculin seul','Le féminin seul'],a:0,n:'Le Taijitu représente l\'harmonie des opposés — non contradictoires mais complémentaires et interdépendants.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que symbolise l\'ankh égyptien?',o:['La vie éternelle','La mort','Le pouvoir royal','La fertilité'],a:0,n:'L\'ankh (croix ansée) est le symbole de vie éternelle — tenu par les dieux dans l\'Égypte ancienne.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que représente la spirale dorée en géométrie sacrée?',o:['La croissance selon le divin','La mort','Le hasard','La dualité'],a:0,n:'La spirale logarithmique d\'or suit φ=1.618 — trace du divin dans la croissance naturelle.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Quel symbole hindou signifie "tout est bien" (avant détournement)?',o:['Le svastika original','L\'OM','Le lotus','Le lingam'],a:0,n:'Le svastika (sens horaire) était le symbole universel du bonheur — avant son détournement en 1933.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que représente le mandala dans le bouddhisme tibétain?',o:['La carte de l\'univers et de la conscience','Un simple dessin décoratif','La mort','Le chaos'],a:0,n:'Le mandala est simultanément une carte du cosmos et un outil de méditation pour unifier la conscience.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Quel symbole est au cœur de la Fleur de Vie (géométrie sacrée)?',o:['La graine de vie (7 cercles)','Le fruit de vie','L\'œuf de vie','La fleur seule'],a:0,n:'La graine de vie (7 cercles) est le cœur de la Fleur de Vie — structure primordiale de la création.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que symbolise le caducée d\'Hermès (deux serpents)?',o:['Les forces opposées réconciliées','La médecine uniquement','La guerre','Le pouvoir royal'],a:0,n:'Deux serpents enlacés = les forces opposées réconciliées — Hermès est le dieu-messager et intermédiaire.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que symbolise l\'Œil d\'Horus (Oudjat)?',o:['Protection et guérison divine','La mort','Le soleil seul','La lune'],a:0,n:'L\'Oudjat représentait la protection du pharaon, la guérison et la plénitude en Égypte ancienne.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que représente le vesica piscis en géométrie sacrée?',o:['La création et l\'union divine','La mort','La guerre','L\'eau seule'],a:0,n:'Le vesica piscis (intersection de deux cercles égaux) symbolise l\'union divine et l\'émergence de la création.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que symbolise l\'Arbre de Vie en kabbale?',o:['Les 10 sphères de la création divine','L\'arbre du jardin d\'Éden','L\'immortalité','La connaissance seule'],a:0,n:'L\'Arbre de Vie (Etz Chaim) avec ses 10 sephiroth représente le processus complet de la création divine.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Quel est le symbole du son primordial de l\'univers en hindouisme?',o:['OM (Aum)','Le mantra seul','Le lotus','Le Ganesh'],a:0,n:'OM représente la vibration primordiale de création — A (éveil), U (rêve), M (sommeil profond), silence (absolu).'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que symbolise le Phoenix dans les traditions du monde entier?',o:['Mort et renaissance par la transformation','Le soleil','La liberté','Le feu seul'],a:0,n:'Le Phénix renaît de ses cendres — symbole universel de la renaissance par la transformation.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que représente le Merkaba en kabbale?',o:['Le véhicule de lumière de l\'âme','Le corps physique','La force divine','Le temps'],a:0,n:'Le Merkaba (deux tétraèdres entrelacés en 3D) est le "véhicule de lumière" de l\'âme en ascension.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que symbolise le labyrinthe dans les cathédrales médiévales?',o:['Le chemin de pèlerinage vers Dieu','La mort','La confusion','Le péché'],a:0,n:'Le labyrinthe de Chartres est un chemin de méditation en marchant vers le Centre — symbole de Dieu.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que représente le Hamsa (main de Fatima)?',o:['Protection contre le mauvais œil','La prière','La force','L\'amour'],a:0,n:'La main Hamsa est une amulette de protection dans les traditions arabe, juive, berbère et perse.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Quel symbole relie les pyramides d\'Égypte, du Mexique et d\'Inde?',o:['Le triangle ascendant vers le divin','L\'étoile','Le cercle','La croix'],a:0,n:'Le triangle ascendant représente l\'aspiration au divin — dans des civilisations géographiquement isolées.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que symbolise la roue du Dharma bouddhiste?',o:['Le Noble Chemin Octuple vers l\'éveil','La vie seule','La mort','La renaissance'],a:0,n:'La Dharmachakra (8 rayons) représente les 8 branches du Noble Chemin — voie vers la libération.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que représente le Sri Yantra en géométrie sacrée hindoue?',o:['La carte de la conscience cosmique totale','Le soleil','Le cosmos matériel','L\'humanité'],a:0,n:'Le Sri Yantra (9 triangles entrelacés créant 43 triangles internes) est la carte ultime de la conscience.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Quel symbole représente le "Grand Œuvre" en alchimie?',o:['Le Rebis (hermaphrodite doré)','La pierre seule','L\'or seul','Le feu seul'],a:0,n:'Le Rebis (re-bis = deux choses) est l\'alchimiste parvenu au Grand Œuvre — intégration parfaite des opposés.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que symbolise le Torii japonais (portail)?',o:['Le passage entre mondain et sacré','La frontière nationale','La mort','Le soleil seul'],a:0,n:'Le torii marque le seuil entre le monde profane et le monde sacré dans le shintoïsme japonais.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que représente l\'hexagone dans la nature et la géométrie sacrée?',o:['L\'efficacité divine parfaite','Le hasard','La dualité','Le chaos'],a:0,n:'L\'hexagone maximise l\'espace par unité de périmètre — alvéoles d\'abeilles, flocons de neige, basalte.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que symbolise le Bindi (point sur le front) en tradition hindoue?',o:['Le chakra Ajna et l\'intuition','La beauté seule','La femme mariée','La culture'],a:0,n:'Le bindi marque le chakra Ajna — siège de l\'intuition, de la sagesse et du troisième œil.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Que représente la Menorah juive à 7 branches?',o:['Les 7 jours de la création et la lumière divine','Le chandeleur seul','L\'arbre de vie seul','Les 7 prophètes'],a:0,n:'La Menorah symbolise les 7 jours de la Création, la Lumière Divine et la Présence Éternelle.'},
+  {c:'symbols',l:'🔮 Symboles',q:'Quel symbole universel marque les lieux de pèlerinage depuis des millénaires?',o:['Le labyrinthe-spirale','La croix','L\'étoile','Le triangle'],a:0,n:'Le labyrinthe-spirale marque les sites de pèlerinage dans toutes les cultures — chemin de transformation intérieure.'},
+
+  // ── PSYCHOLOGIE (25) ──
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel biais cognitif nous fait surestimer nos propres capacités?',o:['L\'effet Dunning-Kruger','Le biais de confirmation','L\'effet de halo','L\'ancrage'],a:0,n:'Dunning-Kruger: les incompétents ignorent leur incompétence; les experts doutent davantage!'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel phénomène explique qu\'on aime plus ce qu\'on connaît?',o:['L\'effet de simple exposition (Zajonc)','L\'effet de halo','La dissonance cognitive','L\'ancrage'],a:0,n:'Plus on expose quelqu\'un à un stimulus, plus il l\'apprécie — sans raison consciente (Zajonc 1968).'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quelle expérience montre l\'obéissance à l\'autorité?',o:['L\'expérience Milgram','Stanford prison','Asch (conformité)','Zimbardo seul'],a:0,n:'Milgram (1961): 65% des gens appliquaient des chocs apparemment mortels sur ordre d\'un scientifique!'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Qu\'est-ce que la "dissonance cognitive"?',o:['Inconfort de tenir deux croyances contradictoires','Une maladie mentale','La confusion','L\'oubli'],a:0,n:'Festinger (1957): l\'inconfort de croyances incompatibles pousse à les réconcilier — souvent en déformant la réalité.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel phénomène montre qu\'on aide moins quand il y a plus de témoins?',o:['L\'effet spectateur (Darley & Latané)','La pensée de groupe','La conformité','L\'obéissance'],a:0,n:'"Quelqu\'un d\'autre va le faire" — plus de témoins = moins d\'aide. Kitty Genovese en est l\'exemple tragique.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel effet montre que les premières informations biaisent tous les jugements?',o:['L\'ancrage','L\'effet de halo','La récence','La disponibilité'],a:0,n:'L\'ancrage: la première information perçue influence disproportionnellement tous les jugements suivants.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Qu\'est-ce que le "flow" de Csikszentmihalyi?',o:['Absorption totale dans une activité optimale','Le plaisir seul','La concentration seule','La créativité seule'],a:0,n:'Le flow: équilibre parfait entre compétence et défi — temps suspendu, performance et bonheur maximaux.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel est l\'effet "Benjamin Franklin"?',o:['On apprécie plus celui à qui on rend service','On aime qui nous aide','La réciprocité simple','La gratitude'],a:0,n:'Demander une faveur à quelqu\'un l\'amène à vous apprécier davantage — dissonance cognitive résolue.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel phénomène fait qu\'une récompense réduit la motivation?',o:['L\'effet de surjustification','Le conditionnement','La fatigue','La satiété'],a:0,n:'Deci: une récompense externe pour une activité intrinsèquement motivante la rend moins plaisante!'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel outil mesure les biais inconscients (race, genre)?',o:['Le Test d\'Association Implicite (IAT)','Le Myers-Briggs','Le Rorschach','Le QI'],a:0,n:'L\'IAT révèle des associations non-conscientes — même chez ceux qui se croient sans préjugés.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Qu\'est-ce que le "syndrome de l\'imposteur"?',o:['Sentiment d\'usurper sa place malgré les succès','La timidité','La modestie','L\'anxiété sociale'],a:0,n:'Clance & Imes (1978): 70% des personnes vivent l\'imposteur à un moment — surtout les plus compétents!'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel phénomène explique qu\'on perd de vue ses valeurs sous pression graduelle?',o:['La pente glissante morale','La conformité','L\'obéissance','La pression sociale'],a:0,n:'De petits compromis progressifs mènent imperceptiblement à des comportements inacceptables.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Qu\'est-ce que la "prophétie autoréalisatrice"?',o:['Une croyance qui crée sa propre réalité','Un rêve prémonitoire','Une coïncidence','Un biais cognitif'],a:0,n:'Croire X influence le comportement pour que X se réalise — Rosenthal en école, Merton en sociologie.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel phénomène explique qu\'on mémorise mieux le début et la fin?',o:['L\'effet de position sérielle','La mémoire de travail','L\'encodage émotionnel','La consolidation'],a:0,n:'Primauté (début) et récence (fin) sont mieux mémorisés — le milieu s\'oublie facilement.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel biais fait qu\'on cherche des informations confirmant nos croyances?',o:['Le biais de confirmation','L\'ancrage','L\'effet de halo','La disponibilité'],a:0,n:'On cherche, interprète et mémorise sélectivement les informations qui confirment nos croyances préexistantes.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Qu\'est-ce que la "théorie de la terreur" (TMT)?',o:['La peur de la mort motive tout comportement humain','La peur normale','L\'anxiété générale','Le PTSD'],a:0,n:'TMT: la conscience de la mortalité motive les croyances culturelles, religieuses et les comportements sociaux.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel phénomène explique l\'amour au premier regard?',o:['La reconnaissance inconsciente de familiarité','La chance seule','La chimie seule','La physique'],a:0,n:'L\'amour au premier regard est souvent la reconnaissance inconsciente de traits rappelant des attachements passés.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Qu\'est-ce que le "paradoxe du choix" de Barry Schwartz?',o:['Trop d\'options paralysent et réduisent la satisfaction','La liberté maximise','L\'indécision seule','La fatigue'],a:0,n:'Plus on a de choix, plus on est paralysé et moins on est satisfait de son choix final.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel effet montre que les attentes des professeurs influencent les résultats scolaires?',o:['L\'effet Pygmalion (Rosenthal)','Le biais de halo','L\'effet Dunning','La prophétie seule'],a:0,n:'Rosenthal: les élèves dits "talentueux" progressaient vraiment — les attentes créent la réalité.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel biais fait qu\'on surestime sa propre contribution à un projet commun?',o:['Le biais d\'auto-attribution','La compétition','L\'ego','L\'ambition'],a:0,n:'Chaque membre d\'un groupe pense contribuer >50% — la somme dépasse souvent 200%!'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Qu\'est-ce que la "croissance post-traumatique" (PTG)?',o:['Croissance et transformation après un trauma','Retour à l\'état normal','La résilience seule','L\'oubli'],a:0,n:'Tedeschi & Calhoun: certains traumas mènent à une croissance profonde — nouvel sens de la vie.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel phénomène explique que les mensonges répétés semblent vrais?',o:['L\'effet de vérité illusoire','Le lavage de cerveau','La persuasion','La propagande'],a:0,n:'Répéter une affirmation augmente sa crédibilité perçue — même si on sait qu\'elle est fausse!'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Qu\'est-ce que la "pleine conscience" cliniquement?',o:['Attention non-jugeante au moment présent','La méditation bouddhiste','La relaxation','Le vide mental'],a:0,n:'Kabat-Zinn (MBSR): l\'attention intentionnelle, non-réactive, non-jugeante réduit stress et dépression.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel biais fait qu\'on surestime la probabilité d\'événements récents?',o:['La disponibilité cognitive','L\'ancrage','La représentativité','La confirmation'],a:0,n:'Après un crash aérien médiatisé, la peur de l\'avion monte — même si la probabilité objective n\'a pas changé.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Qu\'est-ce que la "théorie de l\'autodétermination" de Deci & Ryan?',o:['Autonomie, compétence et connexion sociale','L\'auto-motivation seule','L\'instinct','La survie'],a:0,n:'Trois besoins fondamentaux pour l\'épanouissement: autonomie (liberté), compétence (maîtrise) et appartenance.'},
+  {c:'psychology',l:'🧠 Psychologie',q:'Quel effet cognitif confirme que l\'inconscient précède la pensée?',o:['L\'effet d\'amorçage','L\'effet de halo','Le biais de confirmation','La pensée magique'],a:0,n:'L\'amorçage: des stimuli non perçus consciemment influencent nos décisions — l\'intuition travaille en coulisse!'},
+
+  // ── COSMOS (25) ──
+  {c:'cosmos',l:'🌌 Cosmos',q:'Quelle est la vitesse de la lumière?',o:['299 792 km/s','300 000 km/s','186 000 km/s','3 milliards km/s'],a:0,n:'Exactement 299 792,458 km/s — défini précisément depuis 1983, il sert de base au mètre.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Qu\'est-ce qui occupe ~68% de l\'univers?',o:['L\'énergie sombre','La matière sombre','La matière ordinaire','Le vide'],a:0,n:'L\'énergie sombre (~68%) accélère l\'expansion de l\'univers — sa nature reste l\'un des plus grands mystères.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Quelle est la distance Terre-Soleil en km?',o:['150 millions km','100 millions km','300 millions km','50 millions km'],a:0,n:'1 Unité Astronomique = 149 597 870 km — la lumière met 8 minutes pour faire ce trajet.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Combien d\'étoiles y a-t-il dans la Voie lactée?',o:['200-400 milliards','1 milliard','1 trillion','10 milliards'],a:0,n:'~200-400 milliards d\'étoiles dans la Voie lactée — notre soleil en est une parmi des centaines de milliards.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Qu\'est-ce qu\'un "trou noir de masse stellaire"?',o:['L\'effondrement d\'une étoile >20× soleil','Un trou dans l\'espace','Un vide cosmique','Une nébuleuse'],a:0,n:'Quand une étoile >20 masses solaires s\'effondre, la gravité écrase toute matière en un singularité.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Quelle planète tourne sur son côté (axe quasi horizontal)?',o:['Uranus','Saturne','Neptune','Jupiter'],a:0,n:'Uranus a un axe d\'inclinaison de 98° — probablement impacté par un objet de la taille de la Terre.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Qu\'est-ce que la "singularité" du Big Bang?',o:['Point de densité infinie avant l\'expansion','Le centre de l\'univers','Le début du temps seul','Un trou noir'],a:0,n:'Il y a ~13.8 milliards d\'années, tout l\'univers était comprimé en un point de densité infinie.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Quel est le son de l\'univers (CMB - fond diffus cosmologique)?',o:['Rayonnement micro-onde à 2.73 K','Le silence total','Des ondes radio','De la lumière visible'],a:0,n:'Le CMB est l\'écho du Big Bang — rayonnement refroidi à 2.73 Kelvin, détecté par Penzias & Wilson en 1964.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Quelle étoile est utilisée pour la navigation depuis 3000 ans?',o:['Polaris (étoile polaire)','Sirius','Véga','Bételgeuse'],a:0,n:'Polaris est à moins d\'1° du pôle Nord céleste — repère de navigation universel depuis l\'Antiquité.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Qu\'est-ce qu\'une "année-lumière"?',o:['Distance parcourue par la lumière en 1 an','1 milliard de km','La durée d\'une orbite stellaire','Une unité de temps'],a:0,n:'1 année-lumière = 9 460 milliards de km — la distance que parcourt la lumière en une année.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Quelle théorie décrit la gravité comme courbure de l\'espace-temps?',o:['La relativité générale (Einstein)','La mécanique quantique','La relativité restreinte','La théorie des cordes'],a:0,n:'La relativité générale (1915): la masse courbe l\'espace-temps — la gravité EST cette courbure.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Combien de temps met la lumière pour traverser la Voie lactée?',o:['100 000 ans-lumière','1000 ans-lumière','1 million d\'années','10 milliards d\'années'],a:0,n:'La Voie lactée mesure ~100 000 années-lumière de diamètre — notre soleil en est à 27 000 a-l du centre.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Qu\'est-ce qu\'une "supernova"?',o:['Explosion d\'une étoile en fin de vie','Une nébuleuse brillante','Un trou noir','Une nova ordinaire'],a:0,n:'Une supernova peut briller temporairement autant que toute une galaxie — forge les éléments lourds!'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Quelle est la plus grande structure connue de l\'univers?',o:['La grande muraille d\'Hercule-Corona Borealis','La Voie lactée','L\'amas de Virgo','La toile cosmique'],a:0,n:'La grande muraille Hercule-Corona Borealis mesure 10 milliards d\'années-lumière — défie nos modèles!'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Qu\'est-ce que la "théorie des cordes"?',o:['Les particules sont des cordes vibrantes en 10-11D','La gravité des cordes','Un type de musique physique','Une théorie obsolète'],a:0,n:'La théorie M requiert 10 ou 11 dimensions — unifierait relativité générale et mécanique quantique.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Quelle planète a la plus grande tempête du système solaire?',o:['Jupiter (Grande tache rouge)','Saturne','Neptune','Mars'],a:0,n:'La Grande Tache Rouge de Jupiter est une tempête anticyclonique plus grande que la Terre — depuis 350 ans!'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Qu\'est-ce qu\'un "pulsar"?',o:['Étoile à neutrons en rotation rapide émettant des faisceaux','Un quasar','Un trou noir','Une naine blanche'],a:0,n:'Un pulsar tourne jusqu\'à 700 fois/seconde en émettant des faisceaux radio — horloge cosmique parfaite!'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Quelle est la densité d\'une étoile à neutrons?',o:['~10^17 kg/m³ (cuillère = 1 milliard de tonnes)','Comme le Soleil','Comme la Terre','Comme l\'eau'],a:0,n:'Une cuillère d\'étoile à neutrons pèse 1 milliard de tonnes — la matière la plus dense après les trous noirs.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Qu\'est-ce que le "paradoxe de Fermi"?',o:['Si la vie est commune, pourquoi aucun signal?','La vie est impossible ailleurs','L\'univers est vide','On n\'a pas cherché'],a:0,n:'Fermi (1950): si des civilisations extraterrestres existent, où sont-elles? Silence radio mystérieux.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Quelle est la fréquence des ondes gravitationnelles détectées?',o:['~100-1000 Hz (LIGO)','1 Hz','Un trillion de Hz','Infrasons'],a:0,n:'LIGO a détecté les ondes gravitationnelles de fusion de trous noirs — vibration de l\'espace-temps lui-même!'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Qu\'est-ce que le "principe anthropique"?',o:['L\'univers semble conçu pour permettre la vie','La vie est centrale','L\'humain est unique','Une croyance religieuse'],a:0,n:'Les constantes physiques de l\'univers sont réglées avec précision pour permettre la vie — fine-tuning mystérieux.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Quelle est la masse du Soleil exprimée en Terres?',o:['333 000 Terres','1 million de Terres','33 000 Terres','10 millions de Terres'],a:0,n:'Le Soleil = 333 000 masses terrestres — et contient 99.86% de la masse du système solaire!'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Qu\'est-ce que le "rayonnement de Hawking"?',o:['Les trous noirs s\'évaporent lentement','Un type de radiation cosmique','L\'émission solaire','Un rayon gamma'],a:0,n:'Hawking (1974): les trous noirs émettent de la radiation thermique et s\'évaporent sur des échelles de temps inimaginables.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Quelle est la structure de l\'univers à grande échelle?',o:['Une toile cosmique (filaments et vides)','Un solide uniforme','Un gaz homogène','Aléatoire'],a:0,n:'L\'univers ressemble à une toile cosmique — filaments de galaxies entourant d\'immenses vides.'},
+  {c:'cosmos',l:'🌌 Cosmos',q:'Qu\'est-ce que la "masse de Planck"?',o:['L\'unité fondamentale de masse (~2.17×10^-8 kg)','La masse du photon','La masse de l\'électron','La masse de Planck'],a:0,n:'La masse de Planck est l\'unité naturelle de masse — à cette échelle, la gravité quantique domine.'},
+
+  // ── ÉLÉMENTS (25) ──
+  {c:'elements',l:'🌊 Éléments',q:'Quel est le symbole du feu dans la philosophie des 4 éléments?',o:['Triangle pointe vers le haut','Cercle','Carré','Vague'],a:0,n:'Le triangle ascendant (▲) représente le feu — élément de transformation et d\'élévation.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel est l\'élément chimique le plus abondant dans l\'univers?',o:['L\'hydrogène','L\'hélium','L\'oxygène','Le carbone'],a:0,n:'L\'hydrogène représente ~75% de la masse ordinaire de l\'univers — combustible stellaire primaire.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel élément philosophique est associé à l\'intuition dans la tradition orientale?',o:['L\'eau','Le feu','La terre','L\'air'],a:0,n:'L\'eau représente l\'intuition, le flux et l\'adaptabilité — "l\'eau prend la forme de son contenant" (Tao).'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel métal est liquide à température ambiante?',o:['Le mercure','Le gallium','Le césium','Le francium'],a:0,n:'Le mercure est liquide à -39°C — utilisé dans les thermomètres et les miroirs de télescopes géants.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel élément est à la base de toute vie connue?',o:['Le carbone','L\'azote','L\'oxygène','Le phosphore'],a:0,n:'Le carbone peut former des millions de molécules différentes grâce à ses 4 liaisons covalentes.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel est le métal le plus ductile au monde?',o:['L\'or','L\'argent','Le platine','Le cuivre'],a:0,n:'1g d\'or peut être étiré en un fil de 3,5 km — le plus ductile de tous les métaux.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel gaz rare émet une lumière orange caractéristique dans les enseignes?',o:['Le néon','L\'argon','Le krypton','Le xénon'],a:0,n:'Le néon émet une lumière rouge-orange — la première enseigne au néon date de 1910 à Paris.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel est l\'élément le plus dense naturellement?',o:['L\'osmium','L\'iridium','Le plutonium','Le tungstène'],a:0,n:'L\'osmium est le plus dense à 22.59 g/cm³ — l\'iridium est le 2e à 22.56 g/cm³.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel élément donne sa couleur bleue au saphir?',o:['Le titane et le fer','Le chrome','Le cobalt','Le cuivre'],a:0,n:'Le saphir est de l\'alumine (Al₂O₃) colorée par des traces de titane et de fer — du rubis sans chrome.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel élément était plus précieux que l\'or au XIXe siècle?',o:['L\'aluminium','Le platine','Le titane','Le magnésium'],a:0,n:'L\'aluminium était si rare et coûteux qu\'Napoléon III le réservait aux hôtes d\'honneur — avant l\'électrolyse.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quelle est la structure de l\'eau en termes moléculaires?',o:['H₂O (2 hydrogènes + 1 oxygène)','HO₂','H₃O','OH₂'],a:0,n:'H₂O: l\'angle H-O-H de 104.5° crée une polarité qui explique toutes les propriétés uniques de l\'eau.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel élément donne la couleur verte aux feux d\'artifice?',o:['Le baryum','Le cuivre','Le chrome','Le nickel'],a:0,n:'Le baryum (sels de baryum) produit la couleur verte dans les feux d\'artifice.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel est l\'élément le plus récemment ajouté au tableau périodique?',o:['L\'oganesson (118)','Le nihonium (113)','Le moscovium (115)','Le tennessine (117)'],a:0,n:'L\'oganesson (Og, 118) — nommé en 2016 d\'après Yuri Oganessian — le plus lourd des éléments connus.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel élément est utilisé dans les piles à combustible du futur?',o:['L\'hydrogène','L\'hélium','Le lithium','Le sodium'],a:0,n:'L\'hydrogène + oxygène → eau + électricité — les piles à combustible ne produisent que de l\'eau!'},
+  {c:'elements',l:'🌊 Éléments',q:'Quelle est la dureté du diamant sur l\'échelle de Mohs?',o:['10','9','8','7'],a:0,n:'Le diamant est le matériau naturel le plus dur — 10/10 sur Mohs; ne peut être rayé que par un autre diamant.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel élément constitue principalement le Soleil?',o:['Hydrogène (73%)','Hélium (25%)','Carbone','Fer'],a:0,n:'Le Soleil est composé à ~73% d\'hydrogène — fusionné en hélium dans le noyau à 15 millions de degrés.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel élément rare est utilisé dans les aimants permanents des éoliennes?',o:['Le néodyme','Le cobalt','Le nickel','Le fer'],a:0,n:'Le néodyme (Nd) forme des aimants permanents NdFeB — les plus puissants du monde.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel gaz compose ~78% de l\'atmosphère terrestre?',o:['L\'azote','L\'oxygène','L\'argon','Le CO₂'],a:0,n:'L\'azote (N₂) représente 78% de l\'air — inerte et indispensable au cycle de l\'azote biologique.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel élément est le meilleur conducteur électrique?',o:['L\'argent','Le cuivre','L\'or','L\'aluminium'],a:0,n:'L\'argent est le meilleur conducteur (~106 MS/m) — mais le cuivre est utilisé pour son rapport coût/conductivité.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel élément est associé au feu intérieur en alchimie?',o:['Le soufre','Le mercure','Le sel','Le fer'],a:0,n:'Le soufre (principe Sulphur) représente l\'âme, la passion et le feu intérieur en alchimie para-celsienne.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel est l\'élément le plus réactif chimiquement?',o:['Le fluor','Le chlore','L\'oxygène','Le sodium'],a:0,n:'Le fluor (F₂) est si réactif qu\'il attaque même le verre et attaque presque tous les matériaux.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel élément est utilisé dans les lasers et les cristaux de quartz?',o:['Le silicium','Le germanium','Le bore','Le gallium'],a:0,n:'Le silicium est l\'élément des semi-conducteurs, des cristaux de quartz et des panneaux solaires.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel gaz est produit par la fusion nucléaire dans les étoiles?',o:['L\'hélium','L\'hydrogène','L\'azote','L\'oxygène'],a:0,n:'La fusion H→He libère 0.7% de la masse en énergie — c\'est ce qui fait briller le Soleil depuis 4.6 milliards d\'ans.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel élément est associé à la guérison en médecine depuis l\'Antiquité?',o:['L\'argent','Le cuivre','L\'or','Le plomb'],a:0,n:'L\'argent colloïdal était utilisé depuis l\'Antiquité contre les infections — ses propriétés antibactériennes sont prouvées.'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel est le seul métal qui n\'est pas solide à température ambiante (sauf mercure)?',o:['Le gallium','Le zinc','L\'étain','Le plomb'],a:0,n:'Le gallium fond à 29.76°C — se liquéfie dans la paume de la main!'},
+  {c:'elements',l:'🌊 Éléments',q:'Quel élément compose les os et les dents humains?',o:['Le calcium (hydroxyapatite)','Le magnésium','Le phosphore seul','Le potassium'],a:0,n:'Les os sont faits d\'hydroxyapatite Ca₅(PO₄)₃(OH) — calcium et phosphore liés en cristaux.'},
+];
+
+// ═══════════════════════════════════════════════
+//  GAME ENGINE
+// ═══════════════════════════════════════════════
+let G={};  // game state
+let gTimer=null;
+let gPool=[];  // current question pool
+
+function openGame(cat){
+  show('s-game');
+  // reset intro/main
+  document.getElementById('g-intro').style.display='block';
+  document.getElementById('g-main').style.display='none';
+  G._cat=cat||null;
+}
+
+function startGame(){
+  document.getElementById('g-intro').style.display='none';
+  const gm=document.getElementById('g-main');
+  gm.style.display='flex';
+
+  // build pool
+  if(G._cat){
+    gPool=shuffle(QUESTIONS.filter(q=>q.c===G._cat));
+  } else {
+    gPool=shuffle(QUESTIONS);
+  }
+  G={score:0,correct:0,total:0,streak:0,qi:0,answered:false,_cat:G._cat};
+  loadQ();
+}
+
+function shuffle(a){return [...a].sort(()=>Math.random()-.5);}
+
+function loadQ(){
+  if(G.qi>=gPool.length){gPool=shuffle(gPool);G.qi=0;}
+  const q=gPool[G.qi];G.q=q;G.answered=false;
+  G.total++;
+
+  document.getElementById('qcat').textContent=q.l;
+  document.getElementById('qno').textContent=G.total;
+  document.getElementById('qtext').textContent=q.q;
+
+  // choices
+  const grid=document.getElementById('choices');
+  grid.innerHTML='';
+  q.o.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='ch h'+i;
+    b.innerHTML=`<span class="ch-em">${['🔴','🟡','🔵','🟢'][i]}</span>${opt}`;
+    b.onclick=()=>answer(i);
+    grid.appendChild(b);
+  });
+
+  // reset feedback
+  const fl=document.getElementById('flash');fl.className='flash';fl.textContent='';
+  const nt=document.getElementById('note');nt.className='note';nt.innerHTML='';
+  document.getElementById('btn-next').classList.remove('show');
+
+  // update total display
+  document.getElementById('g-to').textContent=G.total;
+
+  startTimer(10);
+}
+
+function startTimer(sec){
+  clearInterval(gTimer);
+  G.tl=sec;
+  updateTimer();
+  gTimer=setInterval(()=>{
+    G.tl-=.1;updateTimer();
+    if(G.tl<=0){clearInterval(gTimer);if(!G.answered)timeOut();}
+  },100);
+}
+
+function updateTimer(){
+  const pct=Math.max(0,G.tl/10);
+  const circ=175.9;
+  const off=circ*(1-pct);
+  const p=document.getElementById('tprog');
+  p.style.strokeDashoffset=off;
+  if(pct>.5)p.style.stroke='var(--gold)';
+  else if(pct>.25)p.style.stroke='var(--rose)';
+  else p.style.stroke='#FF2244';
+  document.getElementById('tval').textContent=Math.max(0,Math.ceil(G.tl));
+}
+
+function answer(idx){
+  if(G.answered)return;
+  G.answered=true;clearInterval(gTimer);
+  const q=G.q;
+  const btns=document.querySelectorAll('#choices .ch');
+  btns.forEach(b=>b.disabled=true);
+  const ok=idx===q.a;
+  btns[idx].classList.add(ok?'correct':'wrong');
+  if(!ok)btns[q.a].classList.add('correct');
+
+  const fl=document.getElementById('flash');
+  if(ok){
+    G.correct++;G.streak++;
+    const tb=Math.round(G.tl);
+    const sb=Math.min(G.streak-1,5)*5;
+    const pts=10+tb+sb;
+    G.score+=pts;
+    fl.textContent='✅';fl.className='flash ok show';
+    showNote(true,`+${pts} points${tb>5?' ⚡ Rapide!':''}${G.streak>1?' 🔥 Série de '+G.streak+'!':''}`,q.n);
+    // save progress
+    const p=getUser();
+    if(p){
+      p.score+=pts;p.correct++;p.total++;
+      p.streak=G.streak;if(G.streak>p.bestStreak)p.bestStreak=G.streak;
+      p.xp+=pts;
+      if(!p.catCorrect)p.catCorrect={};if(!p.catPlayed)p.catPlayed={};
+      p.catCorrect[q.c]=(p.catCorrect[q.c]||0)+1;
+      p.catPlayed[q.c]=(p.catPlayed[q.c]||0)+1;
+      // level up check
+      const nl=lvlOf(p.xp);
+      if(nl>p.level){p.level=nl;saveUser(p.username,p);checkRewards(p,true,nl);}
+      else{saveUser(p.username,p);checkRewards(p,false);}
+      updateGameHUD(p);
+    }
+  } else {
+    G.streak=0;
+    fl.textContent='❌';fl.className='flash ko show';
+    showNote(false,'La bonne réponse: '+q.o[q.a],q.n);
+    const p=getUser();
+    if(p){
+      p.total++;p.streak=0;
+      if(!p.catPlayed)p.catPlayed={};
+      p.catPlayed[q.c]=(p.catPlayed[q.c]||0)+1;
+      saveUser(p.username,p);
+      updateGameHUD(p);
+    }
+  }
+  setTimeout(()=>{const f=document.getElementById('flash');f.classList.remove('show');},750);
+  document.getElementById('btn-next').classList.add('show');
+}
+
+function timeOut(){
+  if(G.answered)return;
+  G.answered=true;G.streak=0;
+  const btns=document.querySelectorAll('#choices .ch');
+  btns.forEach(b=>b.disabled=true);
+  btns[G.q.a].classList.add('correct');
+  showNote(false,'⏰ Temps écoulé! Bonne réponse: '+G.q.o[G.q.a],G.q.n);
+  const p=getUser();
+  if(p){p.total++;if(!p.catPlayed)p.catPlayed={};p.catPlayed[G.q.c]=(p.catPlayed[G.q.c]||0)+1;saveUser(p.username,p);updateGameHUD(p);}
+  document.getElementById('btn-next').classList.add('show');
+}
+
+function showNote(ok,msg,note){
+  const nt=document.getElementById('note');
+  nt.className='note show '+(ok?'ok':'ko');
+  nt.innerHTML=`<div class="note-hdr">${msg}</div>${note}`;
+}
+
+function updateGameHUD(p){
+  const lv=lvlOf(p.xp);
+  document.getElementById('g-sc').textContent=p.score.toLocaleString();
+  document.getElementById('g-co').textContent=p.correct.toLocaleString();
+  document.getElementById('g-to').textContent=p.total.toLocaleString();
+  document.getElementById('g-st').textContent=p.streak+'🔥';
+  document.getElementById('g-pc').textContent=p.total>0?Math.round(p.correct/p.total*100)+'%':'—';
+  document.getElementById('g-lv').textContent=LEVELS[lv].name;
+  const nx=xpNext(lv),cx=LEVELS[lv].xp,pct=nx>cx?Math.min(100,Math.round((p.xp-cx)/(nx-cx)*100)):100;
+  document.getElementById('g-xpt').textContent=p.xp.toLocaleString()+' / '+nx.toLocaleString()+' XP';
+  document.getElementById('g-xpb').style.width=pct+'%';
+}
+
+function checkRewards(p,leveledUp,newLv){
+  if(!p.shownRewards)p.shownRewards=[];
+  const sr=new Set(p.shownRewards);
+  const queue=[];
+  if(leveledUp)queue.push({ico:'🏆',title:LEVELS[newLv].name,xp:'+Niveau',desc:'Tu atteins un nouveau niveau! Continue sur ta lancée.'});
+  if(!sr.has('first')&&p.correct>=1){sr.add('first');queue.push({ico:'⚡',title:'Premier éveil!',xp:'+XP bonus',desc:'Ta première bonne réponse — l\'aventure commence!'});}
+  if(!sr.has('s3')&&p.bestStreak>=3){sr.add('s3');queue.push({ico:'🔥',title:'Série de 3!',xp:'+Bonus série',desc:'3 bonnes réponses consécutives — ton intuition s\'éveille!'});}
+  if(!sr.has('s5')&&p.bestStreak>=5){sr.add('s5');queue.push({ico:'⚡',title:'Série de 5!',xp:'+Bonus série',desc:'5 bonnes de suite — incroyable fluidité intuitive!'});}
+  if(!sr.has('s10')&&p.bestStreak>=10){sr.add('s10');queue.push({ico:'💥',title:'Série de 10!',xp:'+Bonus épique',desc:'10 réponses parfaites de suite — tu es en mode oracle!'});}
+  if(!sr.has('p70')&&p.total>=20&&p.correct/p.total>=.7){sr.add('p70');queue.push({ico:'🎯',title:'70% de précision!',xp:'+Badge débloqué',desc:'Ton intuition est bien aiguisée — continue!'});}
+  if(!sr.has('p85')&&p.total>=30&&p.correct/p.total>=.85){sr.add('p85');queue.push({ico:'💎',title:'85% de précision!',xp:'+Badge Cristal',desc:'Extraordinaire! Tu touches au génie intuitif.'});}
+  p.shownRewards=[...sr];
+  saveUser(p.username,p);
+  if(queue.length>0){showModal(queue[0]);confetti();}
+}
+
+function showModal(r){
+  document.getElementById('m-ico').textContent=r.ico;
+  document.getElementById('m-title').textContent=r.title;
+  document.getElementById('m-xp').textContent=r.xp;
+  document.getElementById('m-desc').textContent=r.desc;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+function confetti(){
+  const cols=['#F5C842','#E8A020','#FF4D6D','#00D4FF','#00E5A0','#8B3FD9','#FF69B4'];
+  for(let i=0;i<70;i++){
+    const c=document.createElement('div');c.className='cp';
+    const s=Math.random()*10+4;
+    c.style.cssText=`left:${Math.random()*100}%;top:0;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${Math.random()*2+1.5}s;animation-delay:${Math.random()*.5}s;width:${s}px;height:${s}px;border-radius:${Math.random()>.5?'50%':'2px'};`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3000);
+  }
+}
+
+function nextQ(){G.qi++;loadQ();}
+
+function quitGame(){
+  clearInterval(gTimer);
+  refreshDash();
+  show('s-dash');
+}
+
+// ═══════════════════════════════════════════════
+//  INIT — check session
+// ═══════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  const u=getSession();
+  if(u&&DB()[u]){openDash();}
+  // keyboard Enter on auth
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('s-auth').classList.contains('active'))doAuth();});
+});
+</script>
+</body>
+</html>
